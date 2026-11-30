@@ -1,0 +1,1004 @@
+{
+ "_note": "Синтетический набор: компаний и вакансий не существует. label: 2 подходит, 1 подходит частично, 0 не подходит (в том числе отсекаемые фильтрами).",
+ "profile": {
+  "summary": "AI evals / LLM quality specialist and AI solutions designer: golden sets, LLM-as-a-judge, working with customers on pilots. No production on-call ownership.",
+  "target_roles": [
+   "AI Evals Scientist",
+   "LLM Evaluation Engineer",
+   "AI Solutions Architect"
+  ],
+  "queries": [
+   "LLM evaluation",
+   "AI evals",
+   "AI solutions architect"
+  ],
+  "must_have_keywords": [
+   "evaluation",
+   "LLM",
+   "solutions"
+  ],
+  "avoid_keywords": [
+   "on-call",
+   "quota"
+  ],
+  "seniority": [
+   "Mid-level",
+   "Senior"
+  ],
+  "work_from_country": "Spain",
+  "employment_types": [
+   "Full Time"
+  ],
+  "min_salary_usd_year": 52000
+ },
+ "feedback": [],
+ "jobs": [
+  {
+   "title": "LLM Evaluation Scientist",
+   "companyName": "Aurora Labs",
+   "companySlug": "aurora labs",
+   "employmentType": "Full Time",
+   "minSalary": 80000,
+   "maxSalary": 105000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [
+    "Spain",
+    "Portugal",
+    "Germany",
+    "France",
+    "Italy",
+    "Netherlands",
+    "Poland",
+    "Ireland"
+   ],
+   "categories": [
+    "LLM-Evaluation",
+    "Data-Science"
+   ],
+   "excerpt": "Design evaluation frameworks for LLM products: golden sets, LLM-as-a-judge, human annotation guidelines and quality metrics. Work with product teams to define what good looks like.",
+   "description": "<p>Design evaluation frameworks for LLM products: golden sets, LLM-as-a-judge, human annotation guidelines and quality metrics. Work with product teams to define what good looks like.</p>",
+   "applicationLink": "https://golden.test/llm-evaluation-scientist-aurora-labs",
+   "guid": "https://golden.test/llm-evaluation-scientist-aurora-labs",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "AI Evals Engineer, Quality",
+   "companyName": "Brightwave",
+   "companySlug": "brightwave",
+   "employmentType": "Full Time",
+   "minSalary": 95000,
+   "maxSalary": 125000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "LLM-Evaluation",
+    "AI-Engineer"
+   ],
+   "excerpt": "Own the quality bar for our AI assistant. Build automated evals, calibrate LLM judges against human labels and report quality trends to leadership.",
+   "description": "<p>Own the quality bar for our AI assistant. Build automated evals, calibrate LLM judges against human labels and report quality trends to leadership.</p>",
+   "applicationLink": "https://golden.test/ai-evals-engineer-quality-brightwave",
+   "guid": "https://golden.test/ai-evals-engineer-quality-brightwave",
+   "age_days": 2,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "AI Solutions Architect",
+   "companyName": "Cobalt AI",
+   "companySlug": "cobalt ai",
+   "employmentType": "Full Time",
+   "minSalary": 110000,
+   "maxSalary": 140000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Solutions-Architect",
+    "AI"
+   ],
+   "excerpt": "Meet customers, understand their processes and design AI solutions with them; lead pilots and proofs of concept from first call to production handover.",
+   "description": "<p>Meet customers, understand their processes and design AI solutions with them; lead pilots and proofs of concept from first call to production handover.</p>",
+   "applicationLink": "https://golden.test/ai-solutions-architect-cobalt-ai",
+   "guid": "https://golden.test/ai-solutions-architect-cobalt-ai",
+   "age_days": 5,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "Solutions Architect, Generative AI",
+   "companyName": "Delphi Systems",
+   "companySlug": "delphi systems",
+   "employmentType": "Full Time",
+   "minSalary": 90000,
+   "maxSalary": 120000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [
+    "Spain",
+    "Portugal",
+    "Germany",
+    "France",
+    "Italy",
+    "Netherlands",
+    "Poland",
+    "Ireland"
+   ],
+   "categories": [
+    "Solutions-Architect",
+    "Generative-AI"
+   ],
+   "excerpt": "Help enterprise customers design LLM solutions: architecture workshops, RAG and agent patterns, pilot planning, success criteria and evaluation of results.",
+   "description": "<p>Help enterprise customers design LLM solutions: architecture workshops, RAG and agent patterns, pilot planning, success criteria and evaluation of results.</p>",
+   "applicationLink": "https://golden.test/solutions-architect-generative-ai-delphi-systems",
+   "guid": "https://golden.test/solutions-architect-generative-ai-delphi-systems",
+   "age_days": 6,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "Applied Scientist, LLM Quality",
+   "companyName": "Everline",
+   "companySlug": "everline",
+   "employmentType": "Full Time",
+   "minSalary": 100000,
+   "maxSalary": 130000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [
+    "Spain",
+    "Portugal",
+    "Germany",
+    "France",
+    "Italy",
+    "Netherlands",
+    "Poland",
+    "Ireland"
+   ],
+   "categories": [
+    "LLM-Evaluation",
+    "Machine-Learning"
+   ],
+   "excerpt": "Research and build evaluation methods for conversational models: error taxonomies, judge models, annotation tooling and offline-to-online metric alignment.",
+   "description": "<p>Research and build evaluation methods for conversational models: error taxonomies, judge models, annotation tooling and offline-to-online metric alignment.</p>",
+   "applicationLink": "https://golden.test/applied-scientist-llm-quality-everline",
+   "guid": "https://golden.test/applied-scientist-llm-quality-everline",
+   "age_days": 8,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "Evaluation Lead, AI Assistants",
+   "companyName": "Fjord Intelligence",
+   "companySlug": "fjord intelligence",
+   "employmentType": "Full Time",
+   "minSalary": 105000,
+   "maxSalary": 135000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "LLM-Evaluation",
+    "AI"
+   ],
+   "excerpt": "Lead the evaluation program for assistant products: golden datasets, regression suites for prompts and models, and clear quality reports for stakeholders.",
+   "description": "<p>Lead the evaluation program for assistant products: golden datasets, regression suites for prompts and models, and clear quality reports for stakeholders.</p>",
+   "applicationLink": "https://golden.test/evaluation-lead-ai-assistants-fjord-intelligence",
+   "guid": "https://golden.test/evaluation-lead-ai-assistants-fjord-intelligence",
+   "age_days": 9,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "Forward Deployed Engineer, AI",
+   "companyName": "Gridline",
+   "companySlug": "gridline",
+   "employmentType": "Full Time",
+   "minSalary": 85000,
+   "maxSalary": 110000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [
+    "Spain",
+    "Portugal",
+    "Germany",
+    "France",
+    "Italy",
+    "Netherlands",
+    "Poland",
+    "Ireland"
+   ],
+   "categories": [
+    "Forward-Deployed-Engineer",
+    "AI"
+   ],
+   "excerpt": "Embed with customers to deploy our AI platform, configure workflows and run pilots. Mostly configuration and integration work with customers, no production ownership.",
+   "description": "<p>Embed with customers to deploy our AI platform, configure workflows and run pilots. Mostly configuration and integration work with customers, no production ownership.</p>",
+   "applicationLink": "https://golden.test/forward-deployed-engineer-ai-gridline",
+   "guid": "https://golden.test/forward-deployed-engineer-ai-gridline",
+   "age_days": 5,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "AI Customer Solutions Engineer",
+   "companyName": "Helio",
+   "companySlug": "helio",
+   "employmentType": "Full Time",
+   "minSalary": 75000,
+   "maxSalary": 95000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Solutions-Engineer",
+    "AI"
+   ],
+   "excerpt": "Technical partner for customers evaluating our AI product: demos, proofs of concept, scoping workshops and solution write-ups.",
+   "description": "<p>Technical partner for customers evaluating our AI product: demos, proofs of concept, scoping workshops and solution write-ups.</p>",
+   "applicationLink": "https://golden.test/ai-customer-solutions-engineer-helio",
+   "guid": "https://golden.test/ai-customer-solutions-engineer-helio",
+   "age_days": 7,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "ML Evaluation Data Scientist",
+   "companyName": "Ionic",
+   "companySlug": "ionic",
+   "employmentType": "Full Time",
+   "minSalary": 80000,
+   "maxSalary": 100000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Data-Science",
+    "Machine-Learning"
+   ],
+   "excerpt": "Analyse model outputs, build evaluation datasets and dashboards, run error analysis on classification and ranking models.",
+   "description": "<p>Analyse model outputs, build evaluation datasets and dashboards, run error analysis on classification and ranking models.</p>",
+   "applicationLink": "https://golden.test/ml-evaluation-data-scientist-ionic",
+   "guid": "https://golden.test/ml-evaluation-data-scientist-ionic",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "Technical Solutions Consultant, AI",
+   "companyName": "Juniper Cloud",
+   "companySlug": "juniper cloud",
+   "employmentType": "Full Time",
+   "minSalary": 95000,
+   "maxSalary": 120000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [
+    "Spain",
+    "Portugal",
+    "Germany",
+    "France",
+    "Italy",
+    "Netherlands",
+    "Poland",
+    "Ireland"
+   ],
+   "categories": [
+    "Consulting",
+    "AI"
+   ],
+   "excerpt": "Advise customers on adopting AI: assess use cases, design target architectures and guide implementation partners through delivery.",
+   "description": "<p>Advise customers on adopting AI: assess use cases, design target architectures and guide implementation partners through delivery.</p>",
+   "applicationLink": "https://golden.test/technical-solutions-consultant-ai-juniper-cloud",
+   "guid": "https://golden.test/technical-solutions-consultant-ai-juniper-cloud",
+   "age_days": 10,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "Responsible AI Evaluation Specialist",
+   "companyName": "Keystone",
+   "companySlug": "keystone",
+   "employmentType": "Full Time",
+   "minSalary": 70000,
+   "maxSalary": 90000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "AI-Ethics",
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Test models for safety, bias and robustness; design red-teaming protocols and evaluation reports for compliance teams.",
+   "description": "<p>Test models for safety, bias and robustness; design red-teaming protocols and evaluation reports for compliance teams.</p>",
+   "applicationLink": "https://golden.test/responsible-ai-evaluation-specialist-keystone",
+   "guid": "https://golden.test/responsible-ai-evaluation-specialist-keystone",
+   "age_days": 12,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "Conversational AI Quality Lead",
+   "companyName": "Lumen",
+   "companySlug": "lumen",
+   "employmentType": "Full Time",
+   "minSalary": 85000,
+   "maxSalary": 105000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Conversational-AI",
+    "Quality-Assurance"
+   ],
+   "excerpt": "Lead quality assurance for chat and voice assistants: test design, annotation guidelines, automated checks and quality reporting.",
+   "description": "<p>Lead quality assurance for chat and voice assistants: test design, annotation guidelines, automated checks and quality reporting.</p>",
+   "applicationLink": "https://golden.test/conversational-ai-quality-lead-lumen",
+   "guid": "https://golden.test/conversational-ai-quality-lead-lumen",
+   "age_days": 6,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "Backend Developer, Python",
+   "companyName": "Meridian",
+   "companySlug": "meridian",
+   "employmentType": "Full Time",
+   "minSalary": 70000,
+   "maxSalary": 95000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Backend",
+    "Python"
+   ],
+   "excerpt": "Build and maintain REST services in Python and PostgreSQL, write unit tests and review code.",
+   "description": "<p>Build and maintain REST services in Python and PostgreSQL, write unit tests and review code.</p>",
+   "applicationLink": "https://golden.test/backend-developer-python-meridian",
+   "guid": "https://golden.test/backend-developer-python-meridian",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Frontend Engineer, React",
+   "companyName": "Nimbus",
+   "companySlug": "nimbus",
+   "employmentType": "Full Time",
+   "minSalary": 65000,
+   "maxSalary": 90000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Frontend",
+    "React"
+   ],
+   "excerpt": "Build responsive interfaces in React and TypeScript for our analytics dashboard.",
+   "description": "<p>Build responsive interfaces in React and TypeScript for our analytics dashboard.</p>",
+   "applicationLink": "https://golden.test/frontend-engineer-react-nimbus",
+   "guid": "https://golden.test/frontend-engineer-react-nimbus",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Site Reliability Engineer",
+   "companyName": "Orbit",
+   "companySlug": "orbit",
+   "employmentType": "Full Time",
+   "minSalary": 100000,
+   "maxSalary": 130000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "DevOps",
+    "SRE"
+   ],
+   "excerpt": "Keep production healthy: Kubernetes, observability, incident response and a weekly on-call rotation.",
+   "description": "<p>Keep production healthy: Kubernetes, observability, incident response and a weekly on-call rotation.</p>",
+   "applicationLink": "https://golden.test/site-reliability-engineer-orbit",
+   "guid": "https://golden.test/site-reliability-engineer-orbit",
+   "age_days": 2,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Data Engineer",
+   "companyName": "Pinnacle",
+   "companySlug": "pinnacle",
+   "employmentType": "Full Time",
+   "minSalary": 80000,
+   "maxSalary": 105000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Data-Engineering"
+   ],
+   "excerpt": "Build batch and streaming pipelines in Spark and Airflow, own data warehouse models and data quality checks.",
+   "description": "<p>Build batch and streaming pipelines in Spark and Airflow, own data warehouse models and data quality checks.</p>",
+   "applicationLink": "https://golden.test/data-engineer-pinnacle",
+   "guid": "https://golden.test/data-engineer-pinnacle",
+   "age_days": 5,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Account Executive, AI Software",
+   "companyName": "Quartz",
+   "companySlug": "quartz",
+   "employmentType": "Full Time",
+   "minSalary": 60000,
+   "maxSalary": 80000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Sales"
+   ],
+   "excerpt": "Own a quota, run the full sales cycle with mid-market customers, forecast pipeline and close deals. Commission plan included.",
+   "description": "<p>Own a quota, run the full sales cycle with mid-market customers, forecast pipeline and close deals. Commission plan included.</p>",
+   "applicationLink": "https://golden.test/account-executive-ai-software-quartz",
+   "guid": "https://golden.test/account-executive-ai-software-quartz",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Marketing Manager",
+   "companyName": "Ridge",
+   "companySlug": "ridge",
+   "employmentType": "Full Time",
+   "minSalary": 55000,
+   "maxSalary": 75000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Marketing"
+   ],
+   "excerpt": "Plan campaigns, manage the content calendar and report on funnel performance for our AI product launch.",
+   "description": "<p>Plan campaigns, manage the content calendar and report on funnel performance for our AI product launch.</p>",
+   "applicationLink": "https://golden.test/marketing-manager-ridge",
+   "guid": "https://golden.test/marketing-manager-ridge",
+   "age_days": 6,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Technical Recruiter",
+   "companyName": "Summit",
+   "companySlug": "summit",
+   "employmentType": "Full Time",
+   "minSalary": 50000,
+   "maxSalary": 70000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Recruiting"
+   ],
+   "excerpt": "Source and interview engineering candidates, coordinate hiring managers and own offers.",
+   "description": "<p>Source and interview engineering candidates, coordinate hiring managers and own offers.</p>",
+   "applicationLink": "https://golden.test/technical-recruiter-summit",
+   "guid": "https://golden.test/technical-recruiter-summit",
+   "age_days": 5,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "AI Product Manager",
+   "companyName": "Tandem",
+   "companySlug": "tandem",
+   "employmentType": "Full Time",
+   "minSalary": 95000,
+   "maxSalary": 120000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Product-Management",
+    "AI"
+   ],
+   "excerpt": "Own the roadmap for our AI features: customer discovery, prioritisation, specs and launch coordination with engineering.",
+   "description": "<p>Own the roadmap for our AI features: customer discovery, prioritisation, specs and launch coordination with engineering.</p>",
+   "applicationLink": "https://golden.test/ai-product-manager-tandem",
+   "guid": "https://golden.test/ai-product-manager-tandem",
+   "age_days": 5,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Senior ML Platform Engineer",
+   "companyName": "Umbra",
+   "companySlug": "umbra",
+   "employmentType": "Full Time",
+   "minSalary": 120000,
+   "maxSalary": 150000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "ML-Platform",
+    "Infrastructure"
+   ],
+   "excerpt": "Own reliability of the training and serving platform: fault tolerance, latency, autoscaling and incident ownership.",
+   "description": "<p>Own reliability of the training and serving platform: fault tolerance, latency, autoscaling and incident ownership.</p>",
+   "applicationLink": "https://golden.test/senior-ml-platform-engineer-umbra",
+   "guid": "https://golden.test/senior-ml-platform-engineer-umbra",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Computer Vision Engineer",
+   "companyName": "Vantage",
+   "companySlug": "vantage",
+   "employmentType": "Full Time",
+   "minSalary": 90000,
+   "maxSalary": 115000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Computer-Vision",
+    "Machine-Learning"
+   ],
+   "excerpt": "Train and ship object detection models for industrial cameras, optimise inference on edge devices.",
+   "description": "<p>Train and ship object detection models for industrial cameras, optimise inference on edge devices.</p>",
+   "applicationLink": "https://golden.test/computer-vision-engineer-vantage",
+   "guid": "https://golden.test/computer-vision-engineer-vantage",
+   "age_days": 7,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "AI Engineer, Production On-Call",
+   "companyName": "Willow",
+   "companySlug": "willow",
+   "employmentType": "Full Time",
+   "minSalary": 95000,
+   "maxSalary": 120000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "AI-Engineer",
+    "Backend"
+   ],
+   "excerpt": "Ship LLM features in production and join the on-call rotation for incidents and outages.",
+   "description": "<p>Ship LLM features in production and join the on-call rotation for incidents and outages.</p>",
+   "applicationLink": "https://golden.test/ai-engineer-production-on-call-willow",
+   "guid": "https://golden.test/ai-engineer-production-on-call-willow",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "LLM Evaluation Scientist",
+   "companyName": "Xenon",
+   "companySlug": "xenon",
+   "employmentType": "Full Time",
+   "minSalary": 90000,
+   "maxSalary": 110000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [
+    "United States"
+   ],
+   "categories": [
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Design evaluation frameworks for LLM products with golden sets and judge models.",
+   "description": "<p>Design evaluation frameworks for LLM products with golden sets and judge models.</p>",
+   "applicationLink": "https://golden.test/llm-evaluation-scientist-xenon",
+   "guid": "https://golden.test/llm-evaluation-scientist-xenon",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "AI Solutions Architect",
+   "companyName": "Yarrow",
+   "companySlug": "yarrow",
+   "employmentType": "Full Time",
+   "minSalary": 40000,
+   "maxSalary": 50000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Entry-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Solutions-Architect",
+    "AI"
+   ],
+   "excerpt": "Support senior architects designing AI solutions for customers; entry level role.",
+   "description": "<p>Support senior architects designing AI solutions for customers; entry level role.</p>",
+   "applicationLink": "https://golden.test/ai-solutions-architect-yarrow",
+   "guid": "https://golden.test/ai-solutions-architect-yarrow",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "AI Evals Engineer",
+   "companyName": "Zephyr",
+   "companySlug": "zephyr",
+   "employmentType": "Full Time",
+   "minSalary": 30000,
+   "maxSalary": 38000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Build automated evals and quality dashboards for AI assistants.",
+   "description": "<p>Build automated evals and quality dashboards for AI assistants.</p>",
+   "applicationLink": "https://golden.test/ai-evals-engineer-zephyr",
+   "guid": "https://golden.test/ai-evals-engineer-zephyr",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "LLM Evaluation Engineer",
+   "companyName": "Atlas",
+   "companySlug": "atlas",
+   "employmentType": "Full Time",
+   "minSalary": 90000,
+   "maxSalary": 110000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Build LLM evaluation pipelines and golden sets.",
+   "description": "<p>Build LLM evaluation pipelines and golden sets.</p>",
+   "applicationLink": "https://golden.test/llm-evaluation-engineer-atlas",
+   "guid": "https://golden.test/llm-evaluation-engineer-atlas",
+   "age_days": 70,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "AI Solutions Architect",
+   "companyName": "Beacon",
+   "companySlug": "beacon",
+   "employmentType": "Full Time",
+   "minSalary": 100000,
+   "maxSalary": 130000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Solutions-Architect"
+   ],
+   "excerpt": "Design AI solutions with customers. This listing has closed.",
+   "description": "<p>Design AI solutions with customers. This listing has closed.</p>",
+   "applicationLink": "https://golden.test/ai-solutions-architect-beacon",
+   "guid": "https://golden.test/ai-solutions-architect-beacon",
+   "age_days": 10,
+   "expires_in_days": -1,
+   "label": 0
+  },
+  {
+   "title": "LLM Evaluation Specialist",
+   "companyName": "Crest",
+   "companySlug": "crest",
+   "employmentType": "Part Time",
+   "minSalary": 30000,
+   "maxSalary": 40000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Part-time evaluation work on LLM outputs, ten hours a week.",
+   "description": "<p>Part-time evaluation work on LLM outputs, ten hours a week.</p>",
+   "applicationLink": "https://golden.test/llm-evaluation-specialist-crest",
+   "guid": "https://golden.test/llm-evaluation-specialist-crest",
+   "age_days": 3,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Principal Scientist, Generative Model Assessment",
+   "companyName": "Delta Quill",
+   "companySlug": "delta quill",
+   "employmentType": "Full Time",
+   "minSalary": 115000,
+   "maxSalary": 145000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Research",
+    "Generative-AI"
+   ],
+   "excerpt": "Define how we measure the quality of generative models: benchmark design, rubric-based grading with judge models, agreement with human raters and reports for product owners.",
+   "description": "<p>Define how we measure the quality of generative models: benchmark design, rubric-based grading with judge models, agreement with human raters and reports for product owners.</p>",
+   "applicationLink": "https://golden.test/principal-scientist-generative-model-assessment-delta-quill",
+   "guid": "https://golden.test/principal-scientist-generative-model-assessment-delta-quill",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "Quality Researcher, Language Models",
+   "companyName": "Echo Field",
+   "companySlug": "echo field",
+   "employmentType": "Full Time",
+   "minSalary": 85000,
+   "maxSalary": 105000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [
+    "Spain",
+    "Portugal",
+    "Germany"
+   ],
+   "categories": [
+    "Research",
+    "NLP"
+   ],
+   "excerpt": "Study failure modes of language models, build rating guidelines and test sets, and turn findings into measurable quality targets.",
+   "description": "<p>Study failure modes of language models, build rating guidelines and test sets, and turn findings into measurable quality targets.</p>",
+   "applicationLink": "https://golden.test/quality-researcher-language-models-echo-field",
+   "guid": "https://golden.test/quality-researcher-language-models-echo-field",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 2
+  },
+  {
+   "title": "Customer-Facing AI Architect",
+   "companyName": "Foxglove",
+   "companySlug": "foxglove",
+   "employmentType": "Full Time",
+   "minSalary": 90000,
+   "maxSalary": 115000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Pre-Sales",
+    "AI"
+   ],
+   "excerpt": "Work directly with client teams to shape AI use cases, sketch target architectures and prove value in short pilots before the engineering handover.",
+   "description": "<p>Work directly with client teams to shape AI use cases, sketch target architectures and prove value in short pilots before the engineering handover.</p>",
+   "applicationLink": "https://golden.test/customer-facing-ai-architect-foxglove",
+   "guid": "https://golden.test/customer-facing-ai-architect-foxglove",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 1
+  },
+  {
+   "title": "LLM Evaluation Platform Sales Engineer",
+   "companyName": "Garnet",
+   "companySlug": "garnet",
+   "employmentType": "Full Time",
+   "minSalary": 70000,
+   "maxSalary": 95000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Sales-Engineer",
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Sell our LLM evaluation platform to enterprise buyers. Carry a quota, run demos and close deals with technical champions.",
+   "description": "<p>Sell our LLM evaluation platform to enterprise buyers. Carry a quota, run demos and close deals with technical champions.</p>",
+   "applicationLink": "https://golden.test/llm-evaluation-platform-sales-engineer-garnet",
+   "guid": "https://golden.test/llm-evaluation-platform-sales-engineer-garnet",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Technical Writer, AI Solutions",
+   "companyName": "Harbor",
+   "companySlug": "harbor",
+   "employmentType": "Full Time",
+   "minSalary": 60000,
+   "maxSalary": 80000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Technical-Writing",
+    "AI"
+   ],
+   "excerpt": "Write documentation, tutorials and release notes for our AI solutions product line.",
+   "description": "<p>Write documentation, tutorials and release notes for our AI solutions product line.</p>",
+   "applicationLink": "https://golden.test/technical-writer-ai-solutions-harbor",
+   "guid": "https://golden.test/technical-writer-ai-solutions-harbor",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Solutions Architect, Network Security",
+   "companyName": "Indigo",
+   "companySlug": "indigo",
+   "employmentType": "Full Time",
+   "minSalary": 105000,
+   "maxSalary": 135000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Solutions-Architect",
+    "Security"
+   ],
+   "excerpt": "Design firewall and zero-trust network solutions for enterprise customers; deep networking and security background required.",
+   "description": "<p>Design firewall and zero-trust network solutions for enterprise customers; deep networking and security background required.</p>",
+   "applicationLink": "https://golden.test/solutions-architect-network-security-indigo",
+   "guid": "https://golden.test/solutions-architect-network-security-indigo",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "Solutions Architect, Cloud Infrastructure",
+   "companyName": "Jasper",
+   "companySlug": "jasper",
+   "employmentType": "Full Time",
+   "minSalary": 100000,
+   "maxSalary": 130000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Senior"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Solutions-Architect",
+    "Cloud"
+   ],
+   "excerpt": "Plan and migrate customer workloads to AWS: networking, storage, cost optimisation and landing zones.",
+   "description": "<p>Plan and migrate customer workloads to AWS: networking, storage, cost optimisation and landing zones.</p>",
+   "applicationLink": "https://golden.test/solutions-architect-cloud-infrastructure-jasper",
+   "guid": "https://golden.test/solutions-architect-cloud-infrastructure-jasper",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  },
+  {
+   "title": "LLM Evaluation Data Labeler",
+   "companyName": "Kestrel",
+   "companySlug": "kestrel",
+   "employmentType": "Full Time",
+   "minSalary": 30000,
+   "maxSalary": 45000,
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "seniority": [
+    "Mid-level"
+   ],
+   "locationRestrictions": [],
+   "categories": [
+    "Data-Labeling",
+    "LLM-Evaluation"
+   ],
+   "excerpt": "Rate model answers following written guidelines, high volume, short tasks, paid per completed task.",
+   "description": "<p>Rate model answers following written guidelines, high volume, short tasks, paid per completed task.</p>",
+   "applicationLink": "https://golden.test/llm-evaluation-data-labeler-kestrel",
+   "guid": "https://golden.test/llm-evaluation-data-labeler-kestrel",
+   "age_days": 4,
+   "expires_in_days": 30,
+   "label": 0
+  }
+ ]
+}

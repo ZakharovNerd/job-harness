@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;padding:12px;font:14px/1.45 -apple-system,system-ui,sans-serif;background:transparent;color:CanvasText}
+.card{border:1px solid color-mix(in srgb,CanvasText 18%,transparent);border-radius:12px;padding:14px 16px;max-width:560px}
+h1{font-size:16px;margin:0 0 2px}.co{opacity:.7;margin-bottom:10px}
+.row{margin:6px 0}.lbl{opacity:.6}.meta{opacity:.75;margin-top:10px;font-size:13px}
+a{color:inherit}
+.btns{display:flex;gap:8px;margin-top:14px}
+button{font:inherit;padding:7px 16px;border-radius:8px;border:1px solid color-mix(in srgb,CanvasText 25%,transparent);background:transparent;color:inherit;cursor:pointer}
+button:hover{background:color-mix(in srgb,CanvasText 8%,transparent)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;padding:8px;border-radius:8px;border:1px solid color-mix(in srgb,CanvasText 25%,transparent);background:transparent;color:inherit;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{padding:3px 10px;font-size:13px}
+.done{margin-top:12px;font-weight:600}.card+.card{margin-top:10px}.hide{display:none}
+</style></head><body>
+<div id="list"><div class="card" id="empty">Загружаю вакансии…</div></div>
+<script>
+let nextId=1, pending={}, started=false, rated=0, queueDone=false; const SLOTS=3;
+function send(m){parent.postMessage(m,"*")}
+function request(method,params){return new Promise((res,rej)=>{const id=nextId++;pending[id]={res,rej};send({jsonrpc:"2.0",id,method,params})})}
+window.addEventListener("message",e=>{
+  const m=e.data; if(!m||m.jsonrpc!=="2.0")return;
+  if(m.id!==undefined&&!m.method&&pending[m.id]){const p=pending[m.id];delete pending[m.id];m.error?p.rej(m.error):p.res(m.result);return}
+  if(m.method==="ui/notifications/tool-result"){const sc=(m.params&&m.params.structuredContent)||tryParse(m.params);if(sc&&sc.title&&!started)start(sc)}
+  if(m.id!==undefined&&m.method==="ping"){send({jsonrpc:"2.0",id:m.id,result:{}})}
+});
+function tryParse(p){try{const t=p.content.find(c=>c.type==="text").text;return JSON.parse(t)}catch(_){return null}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function unwrap(res){
+  if(!res)return null;
+  let sc=res.structuredContent||tryParse(res);
+  if(sc&&sc.result&&!sc.title&&!sc.done&&!sc.error)sc=sc.result;
+  return sc;
+}
+function cardHtml(j){
+  const safeUrl=/^https?:\/\//.test(j.url||"")?j.url:null;
+  return `<h1>${esc(j.title)}</h1><div class="co">${esc(j.company)}</div>`+
+   (j.why?`<div class="row"><span class="lbl">Почему подходит:</span> ${esc(j.why)}</div>`:"")+
+   (j.risk?`<div class="row"><span class="lbl">Риск:</span> ${esc(j.risk)}</div>`:"")+
+   `<div class="meta">${esc(j.level)} · ${esc(j.salary)} · ${esc(j.location)}${safeUrl?` · <a href="${esc(safeUrl)}" target="_blank" rel="noopener">ссылка</a>`:""}</div>`+
+   `<div class="btns" data-r="btns"><button data-r="up">👍 Нравится</button><button data-r="down">👎 Не то</button></div>`+
+   `<div data-r="dislike" class="hide"><div class="lbl" style="margin-top:10px">Что не так? Один клик:</div><div class="chips">${["Роль","Компания","Уровень","Условия","Сфера"].map(x=>`<button class="chip">${x}</button>`).join("")}</div>`+
+   `<textarea data-r="reason" rows="2" placeholder="Или своими словами, Enter чтобы отправить"></textarea>`+
+   `<div class="btns"><button data-r="mic">🎙 Голосом</button><button data-r="send">Отправить</button><button data-r="skip">Без причины</button></div><div class="meta hide" data-r="hint"></div></div>`+
+   `<div class="done" data-r="done"></div>`;
+}
+function micHint(hint,why){
+  hint.classList.remove("hide");
+  hint.textContent=(why?why+" ":"")+"Встань в поле и включи диктовку macOS: дважды нажми Fn (или 🎤 на клавиатуре). Текст напечатается в поле, потом Enter.";
+}
+function dictate(ta,btn,hint){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  ta.focus();
+  if(!SR){micHint(hint,"Встроенное распознавание здесь недоступно.");return}
+  let rec;
+  try{rec=new SR()}catch(_){micHint(hint,"Встроенное распознавание здесь недоступно.");return}
+  rec.lang="ru-RU"; rec.interimResults=true; rec.continuous=false;
+  const base=ta.value?ta.value+" ":"";
+  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;ta.value=base+t};
+  rec.onerror=e=>{micHint(hint,e.error==="not-allowed"||e.error==="service-not-allowed"?"Нет доступа к микрофону в карточке.":"Распознавание не сработало ("+e.error+").")};
+  rec.onend=()=>{btn.textContent="🎙 Голосом";btn.disabled=false;ta.focus()};
+  btn.textContent="● Слушаю…";btn.disabled=true;
+  try{rec.start()}catch(_){btn.textContent="🎙 Голосом";btn.disabled=false;micHint(hint,"Распознавание не запустилось.")}
+}
+function mount(el,j){
+  el.innerHTML=cardHtml(j); el.dataset.busy="";
+  const q=r=>el.querySelector(`[data-r="${r}"]`);
+  q("up").onclick=()=>submit(el,j,"like","");
+  q("down").onclick=()=>{q("dislike").classList.remove("hide");q("btns").classList.add("hide")};
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>submit(el,j,"dislike",b.textContent.toLowerCase()+" не подходит"));
+  const ta=q("reason");
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit(el,j,"dislike",ta.value.trim())}};
+  q("send").onclick=()=>submit(el,j,"dislike",ta.value.trim());
+  q("skip").onclick=()=>submit(el,j,"dislike","");
+  q("mic").onclick=()=>dictate(ta,q("mic"),q("hint"));
+}
+async function fetchNext(){
+  if(queueDone)return null;
+  try{const nx=unwrap(await request("tools/call",{name:"next_job",arguments:{}}));if(nx&&nx.title)return nx}catch(_){}
+  queueDone=true; return null;
+}
+async function nextBatch(){
+  const list=document.getElementById("list");
+  const jobs=[];
+  for(let i=0;i<SLOTS;i++){const nx=await fetchNext();if(!nx)break;jobs.push(nx)}
+  if(!jobs.length){list.innerHTML="";checkFinished();return}
+  list.innerHTML="";
+  for(const j of jobs){const el=document.createElement("div");el.className="card";list.appendChild(el);mount(el,j)}
+  window.scrollTo(0,0);
+}
+async function start(first){
+  started=true;
+  const list=document.getElementById("list"); list.innerHTML="";
+  const jobs=[first];
+  for(let i=1;i<SLOTS;i++){const nx=await fetchNext();if(!nx)break;jobs.push(nx)}
+  for(const j of jobs){const el=document.createElement("div");el.className="card";list.appendChild(el);mount(el,j)}
+}
+function checkFinished(){
+  const list=document.getElementById("list");
+  if(list.querySelector(".card"))return;
+  list.innerHTML=`<div class="card"><h1>Новых подходящих вакансий пока нет</h1><div class="row">Оценено: ${rated}. Все вакансии, которые проходят фильтры профиля, ты уже видел. Чтобы искать шире, напиши в чат, что поменять в профиле.</div></div>`;
+  request("ui/message",{role:"user",content:{type:"text",text:"Подборка закончилась. Учти мои оценки и покажи новую."}}).catch(()=>{});
+}
+async function submit(el,j,r,reason){
+  if(el.dataset.busy)return; el.dataset.busy="1";
+  el.querySelectorAll("button,textarea").forEach(x=>x.disabled=true);
+  const done=el.querySelector('[data-r="done"]');
+  done.textContent=r==="like"?"👍 Сохраняю…":"👎 Сохраняю…";
+  try{
+    const res=await request("tools/call",{name:"rate_job",arguments:{job_id:j.id,rating:r,reason}});
+    const d=unwrap(res); if(res&&res.isError||d&&d.error)throw new Error(d&&d.error||"ошибка");
+  }catch(err){done.textContent="Не удалось сохранить оценку: "+(err&&err.message||"ошибка");el.dataset.busy="";el.querySelectorAll("button,textarea").forEach(x=>x.disabled=false);return}
+  rated++; el.dataset.rated="1";
+  el.querySelectorAll('[data-r="btns"],[data-r="dislike"]').forEach(x=>x.classList.add("hide"));
+  done.textContent=(r==="like"?"👍 Записано":"👎 Записано")+(reason?": "+reason:"");
+  const cards=[...document.querySelectorAll("#list .card")];
+  if(cards.every(c=>c.dataset.rated)){
+    const note=document.createElement("div");note.className="meta";note.textContent="Тройка оценена, загружаю следующую…";
+    document.getElementById("list").appendChild(note);
+    setTimeout(nextBatch,700);
+  }
+}
+let lastH=0;
+function reportSize(){
+  const h=Math.ceil(document.documentElement.getBoundingClientRect().height);
+  if(Math.abs(h-lastH)<2)return; lastH=h;
+  send({jsonrpc:"2.0",method:"ui/notifications/size-changed",params:{width:Math.ceil(document.documentElement.scrollWidth),height:h}});
+}
+new ResizeObserver(reportSize).observe(document.documentElement);
+(async()=>{
+  try{
+    await request("ui/initialize",{appInfo:{name:"job-harness-card",version:"0.1.0"},appCapabilities:{},protocolVersion:"2026-01-26"});
+    send({jsonrpc:"2.0",method:"ui/notifications/initialized",params:{}});lastH=0;reportSize();
+  }catch(e){document.getElementById("empty").textContent="Не удалось подключить интерфейс"}
+})();
+</script></body></html>
