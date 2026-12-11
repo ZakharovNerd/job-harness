@@ -66,9 +66,12 @@ def minutes_to_first_like(r, s):
     return sum(out) / len(out) if out else None
 
 
+FIRST_DAY = shows.groupby("user")["date"].min()   # по всем данным, не зависит от фильтра периода
+
+
 def engagement_after_day1(r, s):
-    """Оценено / показано, не считая первого дня каждого пользователя."""
-    first = s.groupby("user")["date"].min()
+    """Оценено / показано, не считая первого дня каждого пользователя (первый день считается по всем данным)."""
+    first = FIRST_DAY
     sr = s[s["date"] > s["user"].map(first)]
     rr = r[r["date"] > r["user"].map(first)]
     return len(rr) / len(sr) if len(sr) else None
@@ -139,9 +142,13 @@ for k in vals:
     if status(k, vals[k]) == "🔴":
         alerts.append(f"**{NAMES.get(k, k)}** = {fmt(k, vals[k])} (граница {fmt(k, T[k]['alert'])})")
 def resolved(row) -> bool:
-    """Сбой закрыт, если есть инцидент того же типа и этапа, решённый не раньше даты сбоя."""
-    return any(i["error_type"] == row["error_type"] and i["stage"] == row["stage"] and i.get("resolved")
-               and pd.Timestamp(i["resolved"]) >= row["date"] for i in incidents)
+    """Сбой закрыт, если есть инцидент того же типа и этапа, закрытый после момента сбоя.
+    Сбой, случившийся позже закрытия (даже в тот же день), остаётся открытым."""
+    for i in incidents:
+        if i["error_type"] == row["error_type"] and i["stage"] == row["stage"] and i.get("resolved_at"):
+            if pd.notna(row["ts"]) and row["ts"] <= pd.Timestamp(i["resolved_at"]).timestamp():
+                return True
+    return False
 
 
 errs_all = E[E["status"] == "error"].copy()
@@ -161,15 +168,16 @@ c = st.columns(5)
 card(c[0], "like_rate", "Доля 👍")
 card(c[1], "batch_hit_rate", "Подборки с 👍")
 card(c[2], "rated_share", "Оценено")
-card(c[3], "engagement_after_day1", "Оценено после 1-го дня")
-card(c[4], "ndcg10", "nDCG@10 (офлайн)")
+card(c[3], "engagement_after_day1", "После 1-го дня")
+card(c[4], "ndcg10", "nDCG@10")
 c = st.columns(4)
 card(c[0], "minutes_to_first_like", "До первого 👍")
 card(c[1], "latency_p95_s", "Ответ, p95")
 card(c[2], "cost_per_like_usd", "Цена 👍")
 card(c[3], "task_success_rate", "Успешные шаги")
 st.caption("🟢 цель достигнута · 🟡 между целью и границей тревоги · 🔴 за границей · ⚪ данных нет. "
-           "Наведи на «?» у карточки, чтобы увидеть цель.")
+           "«После 1-го дня»: оценено из показанного после первого дня пользователя. nDCG@10: офлайн на золотом наборе. "
+           "Изменение к прошлому периоду показывается, когда выбран период короче всего срока данных.")
 
 tab1, tab2, tab3, tab4 = st.tabs(["Результативность и качество", "Эффективность", "Сбои и журнал", "О данных"])
 
@@ -255,6 +263,11 @@ with tab3:
             x=alt.X("date:T", title="Дата"), y=alt.Y("доля сбоев:Q", axis=alt.Axis(format="%"), title="Доля сбоев"),
             tooltip=["date:T", "всего", "сбоев", alt.Tooltip("доля сбоев:Q", format=".0%")])
             + alt.Chart(pd.DataFrame({"y": [0.15]})).mark_rule(strokeDash=[4, 4], color="red").encode(y="y:Q"), width="stretch")
+        traces = J[J["trace_id"] != "-"].groupby("trace_id")["status"].apply(lambda x: (x == "ok").all())
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Шагов со сбоем", f"{int((E['status'] == 'error').sum())} из {len(E)}")
+        m2.metric("Сообщений без сбоя (по журналу)", f"{traces.mean():.0%} из {len(traces)}" if len(traces) else "— (журнал с 11.12)")
+        m3.metric("Открытых сбоев, где нужен человек", len(human))
         errs = errs_all
         r.markdown("**Повторяющиеся ошибки** (тип × этап)")
         if len(errs):

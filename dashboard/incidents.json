@@ -1,5 +1,6 @@
 [
-  {"error_type": "storage_locked", "stage": "tool:search_jobs", "opened": "2026-12-01", "resolved": "2026-12-01",
+  {"error_type": "storage_locked", "stage": "tool:search_jobs", "opened": "2026-12-01", "resolved_at": "2026-12-01T15:40:00Z",
    "cause": "7 остановленных (Ctrl+Z) копий бота держали локальную базу Qdrant",
-   "fix": "копии завершены; при занятой базе поиск переходит на поиск по словам (тест test_locked_index_falls_back_to_rules)"}
+   "fix": "копии завершены; при занятой базе поиск переходит на поиск по словам (тест test_locked_index_falls_back_to_rules)",
+   "verified": "следующий поиск того же пользователя прошёл и подборка показана (ход 19–23 истории, см. docs/incident-2026-12-01.md)"}
 ]

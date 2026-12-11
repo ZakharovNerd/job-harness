@@ -129,7 +129,7 @@ async def respond(client, user_text: str, on_tool=None) -> dict:
             if isinstance(out, dict) and out.get("errors"):
                 extra["warnings"] = "; ".join(map(str, out["errors"]))[:300]
             journal.log(journal.TASK_BY_TOOL.get(c.name, c.name), f"tool:{c.name}", "error" if err else "ok",
-                       (time.monotonic() - t1) * 1000, err, **extra)
+                       (time.monotonic() - t1) * 1000, err, tool_use_id=c.id, **extra)
             events.append((c.name, dict(c.input), out))
             results.append({"type": "tool_result", "tool_use_id": c.id,
                             "content": json.dumps(out, ensure_ascii=False)[:20000]})

@@ -99,7 +99,7 @@ def reconstruct_events(history: list, show_times: list[float], uid: str) -> list
                 ts = show_times[min(k, len(show_times) - 1)] if show_times else None
                 if call["tool"] == "show_job":
                     k += 1
-                out.append({"ts": ts, "user": uid, "task": TASK_BY_TOOL.get(call["tool"], call["tool"]),
+                out.append({"tool_use_id": call["id"], "ts": ts, "user": uid, "task": TASK_BY_TOOL.get(call["tool"], call["tool"]),
                             "stage": f"tool:{call['tool']}", "status": "error" if err else "ok", "error": scrub(err),
                             "source": "история диалога", "trace_id": "-", "duration_ms": None})
     return out
@@ -144,11 +144,20 @@ def main(argv=None) -> None:
                     skipped["bad_journal_lines"] += 1
         evs += journal
         if (ud / "chat_history.json").exists():
-            # До запуска журнала события восстанавливаются из истории; после — берутся только из журнала,
-            # чтобы один и тот же шаг не попал дважды.
-            start = min((r["ts"] for r in journal if r.get("ts")), default=float("inf"))
+            # Шаги, которые уже есть в журнале, из истории не берём: сверка по id вызова инструмента
+            # (журнал пишет tool_use_id), а не по времени — у восстановленных шагов время приблизительное.
+            # Ходы LLM из истории не восстанавливаются вовсе, поэтому задвоиться они не могут.
+            logged = {r.get("tool_use_id") for r in journal if r.get("tool_use_id")}
             rec = reconstruct_events(json.loads((ud / "chat_history.json").read_text()), show_times, uid)
-            evs += [e for e in rec if e["ts"] is None or e["ts"] < start]
+            journal_started = min((r["ts"] for r in journal if r.get("ts")), default=None)
+            for e in rec:
+                if e["tool_use_id"] in logged:
+                    continue
+                if journal_started and not logged:
+                    # журнал старше tool_use_id: старые записи без id, отсекаем по времени как запасной вариант
+                    if e["ts"] is not None and e["ts"] >= journal_started:
+                        continue
+                evs.append(e)
 
     for e in evs:
         if e.get("ts"):
