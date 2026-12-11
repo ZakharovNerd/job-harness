@@ -158,7 +158,7 @@ st.markdown(
 .block-container {padding-top: 2rem; max-width: 1300px;}
 .group-label {font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
   color: #57606a; margin: 1.1rem 0 .45rem;}
-.kpi-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;}
+.kpi-grid {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;}
 .kpi {background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 14px 16px 12px;
   box-shadow: 0 1px 2px rgba(31,35,40,.06);}
 .kpi-title {font-size: .85rem; color: #57606a; font-weight: 500;}
@@ -177,7 +177,7 @@ h3 {margin-top: .4rem !important;}
 )
 
 # ---------- шапка ----------
-st.title("job-harness · процесс подбора вакансий")
+st.markdown("## job-harness · процесс подбора вакансий")
 chips = [
     ("Период", f"{a:%d.%m.%Y} – {b:%d.%m.%Y}"),
     ("Обновлено", meta["generated_at"][:16].replace("T", " ") + " UTC"),
@@ -303,7 +303,7 @@ with tab1:
         by["share"] = by["likes"] / by["total"]
         by["date"] = pd.to_datetime(by["date"])
         by["reliable"] = by["total"] >= 5
-        y = alt.Y("share:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1.1]), title="Доля 👍")
+        y = alt.Y("share:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1.1]), title=None)
         base = alt.Chart(by).encode(x=DAY)
         ch = (
             base.mark_line(color=GREY, strokeWidth=1.5).encode(y=y)
@@ -333,7 +333,7 @@ with tab1:
                 .mark_bar(color=RED, cornerRadiusEnd=3)
                 .encode(
                     x=alt.X("n:Q", title="Дизлайков", axis=alt.Axis(tickMinStep=1)),
-                    y=alt.Y("reason:N", sort="-x", title=None),
+                    y=alt.Y("reason:N", sort="-x", title=None, axis=alt.Axis(labelLimit=200)),
                     tooltip=[alt.Tooltip("reason:N", title="Причина"), alt.Tooltip("n:Q", title="Дизлайков")],
                 ),
             )
@@ -369,7 +369,7 @@ with tab1:
                 x=alt.X("user:N", title=None),
                 xOffset=alt.XOffset("half:N", sort=["Первая половина", "Вторая половина"]),
                 color=alt.Color("half:N", sort=["Первая половина", "Вторая половина"], scale=alt.Scale(range=["#9ecbff", BLUE])),
-                y=alt.Y("share:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1]), title="Доля 👍"),
+                y=alt.Y("share:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1]), title=None),
                 tooltip=[
                     alt.Tooltip("user:N", title="Пользователь"),
                     alt.Tooltip("half:N", title="Оценки"),
