@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T19:07+00:00",
+  "generated_at": "2026-12-11T19:21+00:00",
   "users": 2,
   "ratings": 27,
   "shown": 115,
@@ -55,6 +55,12 @@
     "task_success_rate": {
       "target": 0.95,
       "alert": 0.85,
+      "better": "up",
+      "unit": "%"
+    },
+    "engagement_after_day1": {
+      "target": 0.3,
+      "alert": 0.2,
       "better": "up",
       "unit": "%"
     }

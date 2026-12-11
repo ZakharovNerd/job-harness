@@ -15,6 +15,7 @@ ratings = pd.read_csv(DATA / "ratings.csv")
 shows = pd.read_csv(DATA / "shows.csv")
 events = pd.read_csv(DATA / "events.csv")
 evalm = pd.read_csv(DATA / "eval.csv")
+incidents = json.loads((Path(__file__).parent / "incidents.json").read_text(encoding="utf-8"))
 for df in (ratings, shows, events):
     if "date" in df:
         df["date"] = pd.to_datetime(df["date"])
@@ -65,13 +66,22 @@ def minutes_to_first_like(r, s):
     return sum(out) / len(out) if out else None
 
 
+def engagement_after_day1(r, s):
+    """Оценено / показано, не считая первого дня каждого пользователя."""
+    first = s.groupby("user")["date"].min()
+    sr = s[s["date"] > s["user"].map(first)]
+    rr = r[r["date"] > r["user"].map(first)]
+    return len(rr) / len(sr) if len(sr) else None
+
+
 def success(e):
     return (e["status"] == "ok").mean() if len(e) else None
 
 
 J = E[E["source"] == "журнал"]
 llm = J[J["stage"] == "llm"]
-latency_p95 = (J.groupby("trace_id")["duration_ms"].sum().quantile(0.95) / 1000) if len(J) else None
+_msg = J[(J["trace_id"] != "-") & J["trace_id"].isin(J.loc[J["stage"] == "llm", "trace_id"])]   # только ответы на сообщения
+latency_p95 = (_msg.groupby("trace_id")["duration_ms"].sum().quantile(0.95) / 1000) if len(_msg) else None
 cost = llm["cost_usd"].sum() if len(llm) else None
 likes_in_journal = (R[R["ts"] >= J["ts"].min()]["rating"] == "like").sum() if len(J) else 0
 cost_per_like = cost / likes_in_journal if cost is not None and likes_in_journal else None
@@ -81,6 +91,7 @@ vals = {
     "ndcg10": evalm.loc[evalm["variant"].str.startswith("полный пайплайн"), "ndcg10"].iloc[0] if len(evalm) else None,
     "minutes_to_first_like": minutes_to_first_like(R, S), "latency_p95_s": latency_p95,
     "cost_per_like_usd": cost_per_like, "task_success_rate": success(E),
+    "engagement_after_day1": engagement_after_day1(R, S),
 }
 prev = {"like_rate": like_rate(Rp), "batch_hit_rate": hit_rate(Rp), "task_success_rate": success(Ep)}
 
@@ -107,8 +118,11 @@ def card(col, key, title):
     if key in prev and prev[key] is not None and v is not None:
         d = f"{(v - prev[key]) * 100:+.0f} п.п. к прошлому периоду"
     t = T[key]
-    col.metric(f"{status(key, v)} {title}", fmt(key, v), d, delta_color="normal" if t["better"] == "up" else "inverse",
+    sign = "≥" if t["better"] == "up" else "≤"
+    col.metric(f"{status(key, v)} {title}", fmt(key, v) if v is not None and not pd.isna(v) else "—", d,
+               delta_color="normal" if t["better"] == "up" else "inverse",
                help=f"Цель: {fmt(key, t['target'])}, тревога: {fmt(key, t['alert'])}")
+    col.caption(f"цель {sign} {fmt(key, t['target'])}" + ("" if v is not None and not pd.isna(v) else " · журнал с 11.12"))
 
 
 # ---------- шапка ----------
@@ -116,30 +130,44 @@ st.title("📊 job-harness: процесс подбора вакансий")
 st.caption(f"Период: {a:%d.%m.%Y} – {b:%d.%m.%Y} · данные обновлены {meta['generated_at'][:16].replace('T', ' ')} UTC · "
            f"пользователей: {len(users)} · оценок: {len(R)} · показано вакансий: {len(S)} · событий: {len(E)}")
 
+NAMES = {"like_rate": "доля 👍", "batch_hit_rate": "подборки с 👍", "rated_share": "доля оценённых",
+         "engagement_after_day1": "оценки после первого дня (человек перестал оценивать подборки)", "ndcg10": "nDCG@10",
+         "minutes_to_first_like": "время до первого 👍", "latency_p95_s": "ответ p95", "cost_per_like_usd": "цена 👍",
+         "task_success_rate": "успешные шаги"}
 alerts = []
 for k in vals:
     if status(k, vals[k]) == "🔴":
-        alerts.append(f"**{k}** = {fmt(k, vals[k])} (граница {fmt(k, T[k]['alert'])})")
-human = E[(E["status"] == "error") & (E["needs_human"].astype(str) == "True")]
+        alerts.append(f"**{NAMES.get(k, k)}** = {fmt(k, vals[k])} (граница {fmt(k, T[k]['alert'])})")
+def resolved(row) -> bool:
+    """Сбой закрыт, если есть инцидент того же типа и этапа, решённый не раньше даты сбоя."""
+    return any(i["error_type"] == row["error_type"] and i["stage"] == row["stage"] and i.get("resolved")
+               and pd.Timestamp(i["resolved"]) >= row["date"] for i in incidents)
+
+
+errs_all = E[E["status"] == "error"].copy()
+errs_all["статус"] = errs_all.apply(lambda r: "✅ решён" if resolved(r) else "🔴 открыт", axis=1) if len(errs_all) else []
+human = errs_all[(errs_all["needs_human"].astype(str) == "True") & (errs_all["статус"] == "🔴 открыт")]
 if len(human):
-    alerts.append(f"**сбоев, где нужен человек: {len(human)}** (вкладка «Сбои и журнал»)")
+    alerts.append(f"**открытых сбоев, где нужен человек: {len(human)}** (вкладка «Сбои и журнал»)")
 if alerts:
     st.error("⚠️ Требует внимания: " + " · ".join(alerts))
 else:
-    st.success("Все ключевые показатели в норме")
+    closed = len(errs_all) - len(human)
+    st.success("Открытых проблем нет" + (f" · решённых сбоев за период: {closed} (вкладка «Сбои и журнал»)" if closed else ""))
 
 # ---------- KPI ----------
 st.subheader("Ключевые показатели")
-c = st.columns(4)
+c = st.columns(5)
 card(c[0], "like_rate", "Доля 👍")
 card(c[1], "batch_hit_rate", "Подборки с 👍")
-card(c[2], "rated_share", "Оценено из показанных")
-card(c[3], "ndcg10", "nDCG@10 (офлайн)")
+card(c[2], "rated_share", "Оценено")
+card(c[3], "engagement_after_day1", "Оценено после 1-го дня")
+card(c[4], "ndcg10", "nDCG@10 (офлайн)")
 c = st.columns(4)
-card(c[0], "minutes_to_first_like", "Время до первого 👍")
-card(c[1], "latency_p95_s", "Ответ бота, p95")
-card(c[2], "cost_per_like_usd", "Стоимость одного 👍")
-card(c[3], "task_success_rate", "Успешные задачи")
+card(c[0], "minutes_to_first_like", "До первого 👍")
+card(c[1], "latency_p95_s", "Ответ, p95")
+card(c[2], "cost_per_like_usd", "Цена 👍")
+card(c[3], "task_success_rate", "Успешные шаги")
 st.caption("🟢 цель достигнута · 🟡 между целью и границей тревоги · 🔴 за границей · ⚪ данных нет. "
            "Наведи на «?» у карточки, чтобы увидеть цель.")
 
@@ -154,10 +182,14 @@ with tab1:
         base = alt.Chart(by).encode(x=alt.X("дата:T", title="Дата"))
         band = alt.Chart(pd.DataFrame({"y": [T["like_rate"]["alert"]], "y2": [T["like_rate"]["target"]]})).mark_rect(
             opacity=0.12, color="orange").encode(y="y:Q", y2="y2:Q")
-        line = base.mark_line(point=True).encode(y=alt.Y("доля 👍:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1]),
-                                                       title="Доля 👍"), tooltip=["дата:T", alt.Tooltip("доля 👍:Q", format=".0%"), "total"])
+        by["выборка"] = by["total"].map(lambda n: "n ≥ 5" if n >= 5 else "n < 5 (ненадёжно)")
+        yenc = alt.Y("доля 👍:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1.1]), title="Доля 👍")
+        line = base.mark_line(color="#888").encode(y=yenc) + base.mark_point(size=90, filled=True).encode(
+            y=yenc, color=alt.Color("выборка:N", scale=alt.Scale(domain=["n ≥ 5", "n < 5 (ненадёжно)"], range=["#1f77b4", "#cccccc"])),
+            tooltip=["дата:T", alt.Tooltip("доля 👍:Q", format=".0%"), alt.Tooltip("total:Q", title="оценок")]) + \
+            base.mark_text(dy=-12, fontSize=11).encode(y=yenc, text=alt.Text("total:Q", format="d"))
         target = alt.Chart(pd.DataFrame({"y": [T["like_rate"]["target"]]})).mark_rule(strokeDash=[4, 4], color="green").encode(y="y:Q")
-        left.markdown("**Доля 👍 по дням** · пунктир: цель 40%, полоса: между тревогой и целью")
+        left.markdown("**Доля 👍 по дням** · над точкой число оценок; серые точки (n < 5) не показательны · пунктир: цель 40%")
         left.altair_chart(band + line + target, width="stretch")
 
         reasons = R[R["rating"] == "dislike"]["reason_category"].value_counts().rename_axis("причина").reset_index(name="кол-во")
@@ -175,19 +207,27 @@ with tab1:
                         width="stretch")
         R2 = R.sort_values("ts").copy()
         R2["половина"] = R2.groupby("user")["n"].transform(lambda x: (x > x.median()).map({False: "первые оценки", True: "последние оценки"}))
-        learn = R2.groupby("половина")["rating"].apply(lambda x: (x == "like").mean()).reset_index(name="доля 👍")
-        r2.markdown("**Эффект обучения:** доля 👍 в первой и второй половине оценок каждого пользователя")
+        learn = R2.groupby(["user", "половина"])["rating"].agg(lambda x: (x == "like").mean()).reset_index(name="доля 👍")
+        r2.markdown("**Эффект обучения по пользователям:** доля 👍 в первой и второй половине оценок. "
+                    "Тренды разнонаправленные, общий вывод по ним не делается")
         r2.altair_chart(alt.Chart(learn).mark_bar().encode(x=alt.X("половина:N", title=None, sort=["первые оценки", "последние оценки"]),
+                                                           xOffset=alt.XOffset("user:N"), color=alt.Color("user:N", title="Пользователь"),
                                                            y=alt.Y("доля 👍:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
-                                                           tooltip=[alt.Tooltip("доля 👍:Q", format=".0%")]),
+                                                           tooltip=["user", alt.Tooltip("доля 👍:Q", format=".0%")]),
                         width="stretch")
-    st.markdown("**Качество ранжирования на золотом наборе** (37 размеченных вакансий, офлайн)")
+    st.markdown("**Активность: показы и оценки по дням** · видно, вовлекается ли человек после первого дня")
+    act = pd.concat([S.assign(что="показано").groupby(["date", "user", "что"]).size(),
+                     R.assign(что="оценено").groupby(["date", "user", "что"]).size()]).reset_index(name="кол-во")
+    st.altair_chart(alt.Chart(act).mark_bar().encode(x=alt.X("yearmonthdate(date):O", title="Дата"), y=alt.Y("кол-во:Q", title="Вакансий"),
+                                                     color=alt.Color("что:N", title=None), xOffset="что:N",
+                                                     tooltip=["date:T", "user", "что", "кол-во"]), width="stretch")
+    st.markdown("**Качество ранжирования на золотом наборе** (37 размеченных вакансий, офлайн, эмбеддер указан в таблице)")
     st.dataframe(evalm.rename(columns={"variant": "вариант", "ndcg10": "nDCG@10", "p5": "P@5", "mrr": "MRR", "auc": "ROC-AUC",
                                        "embedder": "эмбеддер"}), hide_index=True, width="stretch")
 
 with tab2:
-    if len(J):
-        tr = J.groupby(["trace_id", "date"]).agg(сек=("duration_ms", lambda x: x.sum() / 1000), шагов=("stage", "size")).reset_index()
+    if len(_msg):
+        tr = _msg.groupby(["trace_id", "date"]).agg(сек=("duration_ms", lambda x: x.sum() / 1000), шагов=("stage", "size")).reset_index()
         q = tr.groupby("date")["сек"].quantile([0.5, 0.95]).unstack().reset_index().rename(columns={0.5: "p50", 0.95: "p95"})
         q = q.melt("date", var_name="перцентиль", value_name="секунды")
         st.markdown("**Время ответа бота на сообщение, с** · пунктир: цель p95 ≤ 30 с")
@@ -215,17 +255,17 @@ with tab3:
             x=alt.X("date:T", title="Дата"), y=alt.Y("доля сбоев:Q", axis=alt.Axis(format="%"), title="Доля сбоев"),
             tooltip=["date:T", "всего", "сбоев", alt.Tooltip("доля сбоев:Q", format=".0%")])
             + alt.Chart(pd.DataFrame({"y": [0.15]})).mark_rule(strokeDash=[4, 4], color="red").encode(y="y:Q"), width="stretch")
-        errs = E[E["status"] == "error"]
+        errs = errs_all
         r.markdown("**Повторяющиеся ошибки** (тип × этап)")
         if len(errs):
             grp = errs.groupby(["error_type", "stage"]).agg(раз=("status", "size"), первый=("date", "min"), последний=("date", "max"),
-                                                            человек=("needs_human", "first")).reset_index()
+                                                            человек=("needs_human", "first"), статус=("статус", "last")).reset_index()
             grp["нужен человек"] = grp["человек"].astype(str).map({"True": "🔴 да", "False": "нет"})
             r.dataframe(grp.drop(columns="человек").sort_values("раз", ascending=False), hide_index=True, width="stretch")
         else:
             r.success("Сбоев за период нет")
         st.markdown("**Журнал сбоев** (выбери строку, чтобы увидеть все шаги этого сообщения)")
-        cols = ["date", "user", "trace_id", "task", "stage", "error_type", "needs_human", "error", "source"]
+        cols = ["date", "статус", "user", "trace_id", "task", "stage", "error_type", "needs_human", "error", "source"]
         sel = st.dataframe(errs[cols].sort_values("date", ascending=False), hide_index=True, width="stretch",
                            on_select="rerun", selection_mode="single-row")
         rows = sel.selection.rows if sel and hasattr(sel, "selection") else []
@@ -235,6 +275,8 @@ with tab3:
                 E[(E["user"] == row["user"]) & (E["date"] == row["date"])]
             st.markdown(f"Шаги вокруг сбоя ({'trace ' + row['trace_id'] if row['trace_id'] != '-' else 'та же сессия: журнал восстановлен из истории'}):")
             st.dataframe(same[["stage", "status", "duration_ms", "n_results", "error"]], hide_index=True, width="stretch")
+        st.markdown("**Инциденты** (разбор и статус; правится в `dashboard/incidents.json`)")
+        st.dataframe(pd.DataFrame(incidents), hide_index=True, width="stretch")
         by_src = E.groupby(["source", "status"]).size().unstack(fill_value=0)
         st.caption("Источник событий: " + "; ".join(f"{s}: {int(r.get('ok', 0))} успешных, {int(r.get('error', 0))} сбоев"
                                                   for s, r in by_src.iterrows()))

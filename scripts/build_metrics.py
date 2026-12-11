@@ -34,6 +34,7 @@ TARGETS = {
     "latency_p95_s": {"target": 30, "alert": 60, "better": "down", "unit": "с"},
     "cost_per_like_usd": {"target": 0.10, "alert": 0.30, "better": "down", "unit": "$"},
     "task_success_rate": {"target": 0.95, "alert": 0.85, "better": "up", "unit": "%"},
+    "engagement_after_day1": {"target": 0.30, "alert": 0.20, "better": "up", "unit": "%"},
 }
 
 REASON_RULES = [
@@ -132,16 +133,22 @@ def main(argv=None) -> None:
                             "profile_corrected": bool(e.get("applied"))})
         skipped["ratings_without_ts"] += sum(1 for e in fb if not e.get("ts"))
         jpath = ud / "events.jsonl"
+        journal: list[dict] = []
         if jpath.exists():
             for line in jpath.read_text(encoding="utf-8").splitlines():
                 try:
                     r = json.loads(line)
                     r.update(user=uid, source="журнал", error=scrub(r.get("error", "")))
-                    evs.append(r)
+                    journal.append(r)
                 except ValueError:
                     skipped["bad_journal_lines"] += 1
-        if (ud / "chat_history.json").exists() and not jpath.exists():
-            evs += reconstruct_events(json.loads((ud / "chat_history.json").read_text()), show_times, uid)
+        evs += journal
+        if (ud / "chat_history.json").exists():
+            # До запуска журнала события восстанавливаются из истории; после — берутся только из журнала,
+            # чтобы один и тот же шаг не попал дважды.
+            start = min((r["ts"] for r in journal if r.get("ts")), default=float("inf"))
+            rec = reconstruct_events(json.loads((ud / "chat_history.json").read_text()), show_times, uid)
+            evs += [e for e in rec if e["ts"] is None or e["ts"] < start]
 
     for e in evs:
         if e.get("ts"):

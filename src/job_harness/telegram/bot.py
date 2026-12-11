@@ -227,7 +227,8 @@ def build_dispatcher(client) -> Dispatcher:
                     out = await agent.respond(client, text, on_tool=on_tool)
                 except Exception as e:
                     log.exception("agent failed")
-                    events.log("dialog", "agent", "error", 0, f"{type(e).__name__}: {e}", user_visible=True)
+                    if not getattr(e, "journaled", False):   # сбой LLM уже записан агентом, не считаем дважды
+                        events.log("dialog", "agent", "error", 0, f"{type(e).__name__}: {e}", user_visible=True)
                     out = {"text": friendly_error(e), "events": []}
             finally:
                 typing.cancel()
@@ -283,13 +284,14 @@ def build_dispatcher(client) -> Dispatcher:
                 log.warning("digest failed: %s", e)
                 events.log("digest", "digest:pick", "error", 0, str(e))
                 return False
-            events.log("digest", "digest:deliver", "ok", 0, n_results=0 if first.get("done") else first.get("total", 0))
             if first.get("done"):
                 await bot.send_message(chat_id, "📬 Новых подходящих вакансий пока нет. Загляну в следующий раз.")
+                events.log("digest", "digest:deliver", "ok", 0, n_results=0)
                 return True
             await bot.send_message(chat_id, f"📬 Подборка: {first['total']} вакансий. Оцени кнопками, "
                                    "я учту это в следующий раз.")
             await send_next_batch(bot, chat_id, first=first)
+            events.log("digest", "digest:deliver", "ok", 0, n_results=first.get("total", 0))
             return True
 
     async def digest_for(bot: Bot, chat_id: int, now):

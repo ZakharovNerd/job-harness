@@ -101,6 +101,10 @@ async def respond(client, user_text: str, on_tool=None) -> dict:
                 model=MODEL, max_tokens=2000, system=system_prompt(), tools=tools, messages=history)
         except Exception as e:
             journal.log(task, "llm", "error", (time.monotonic() - t0) * 1000, f"{type(e).__name__}: {e}")
+            try:
+                e.journaled = True
+            except AttributeError:
+                pass
             raise
         usage = getattr(msg, "usage", None)
         tin, tout = int(getattr(usage, "input_tokens", 0) or 0), int(getattr(usage, "output_tokens", 0) or 0)
