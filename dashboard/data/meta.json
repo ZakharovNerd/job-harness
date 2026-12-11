@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-11T19:24+00:00",
+  "generated_at": "2026-12-11T19:28+00:00",
   "users": 2,
-  "ratings": 27,
+  "ratings": 30,
   "shown": 115,
-  "events": 23,
+  "events": 24,
   "skipped": {
     "bad_journal_lines": 0,
     "ratings_without_ts": 0,

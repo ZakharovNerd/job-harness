@@ -39,6 +39,10 @@ def classify(error: str) -> tuple[str, bool]:
     e = error.lower()
     if "already accessed" in e or "занята" in e:
         kind = "storage_locked"
+    elif "credit balance" in e or "billing" in e:
+        kind = "billing"
+    elif "authentication" in e or "api key" in e or "401" in e:
+        kind = "auth"
     elif "timeout" in e or "timed out" in e:
         kind = "timeout"
     elif "429" in e or "rate limit" in e or "overloaded" in e:

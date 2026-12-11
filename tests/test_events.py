@@ -22,3 +22,8 @@ def test_log_writes_and_classifies(monkeypatch):
 
 def test_cost():
     assert events.cost_usd(1_000_000, 0) == 3.0 and events.cost_usd(0, 1000) == 0.015
+
+
+def test_billing_error_needs_human():
+    kind, human = events.classify("BadRequestError: Error code: 400 - Your credit balance is too low to access the Anthropic API")
+    assert kind == "billing" and human is True

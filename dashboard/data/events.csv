@@ -1,4 +1,5 @@
 ts,date,user,trace_id,task,stage,status,duration_ms,tokens_in,tokens_out,cost_usd,n_results,error_type,needs_human,error,source
+1797017194.82,2026-12-11,u1,f785db594dd1,rate_feedback,llm,error,1021,,,,,billing,True,"BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChvVGi6yDiaYBjxkCE7Za'}",журнал
 1797015338.772956,2026-12-11,u1,-,digest_setup,tool:set_digest,ok,,,,,,,,,история диалога
 1797015338.772956,2026-12-11,u1,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
 1797015338.772956,2026-12-11,u1,-,search,tool:search_jobs,ok,,,,,,,,,история диалога

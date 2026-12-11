@@ -1,6 +1,20 @@
 [
-  {"error_type": "storage_locked", "stage": "tool:search_jobs", "opened": "2026-12-01", "resolved_at": "2026-12-01T15:40:00Z",
-   "cause": "7 остановленных (Ctrl+Z) копий бота держали локальную базу Qdrant",
-   "fix": "копии завершены; при занятой базе поиск переходит на поиск по словам (тест test_locked_index_falls_back_to_rules)",
-   "verified": "следующий поиск того же пользователя прошёл и подборка показана (ход 19–23 истории, см. docs/incident-2026-12-01.md)"}
+  {
+    "error_type": "storage_locked",
+    "stage": "tool:search_jobs",
+    "opened": "2026-12-01",
+    "resolved_at": "2026-12-01T15:40:00Z",
+    "cause": "7 остановленных (Ctrl+Z) копий бота держали локальную базу Qdrant",
+    "fix": "копии завершены; при занятой базе поиск переходит на поиск по словам (тест test_locked_index_falls_back_to_rules)",
+    "verified": "следующий поиск того же пользователя прошёл и подборка показана (ход 19–23 истории, см. docs/incident-2026-12-01.md)"
+  },
+  {
+    "error_type": "billing",
+    "stage": "llm",
+    "opened": "2026-12-11",
+    "resolved_at": null,
+    "cause": "на ключе Anthropic API закончился баланс: «credit balance is too low» (HTTP 400)",
+    "fix": "пополнить баланс в console.anthropic.com → Plans & Billing; в коде: алерт по типу billing и бюджетный лимит (не сделано)",
+    "verified": "открыт: после пополнения проверить, что следующий ход LLM в журнале со status=ok"
+  }
 ]

@@ -38,7 +38,7 @@ TARGETS = {
 }
 
 REASON_RULES = [
-    ("язык", ["немец", "dutch", "язык", "german", "french"]),
+    ("язык", ["немец", "dutch", "язык", "german", "french", "француз"]),
     ("уровень / опыт", ["уровень", "years", "лет", "senior", "опыт"]),
     ("инженерная / прод-роль", ["prod", "инжинер", "инженер", "engineer"]),
     ("research / наука", ["research", "научн", "стат"]),
@@ -162,7 +162,7 @@ def main(argv=None) -> None:
     for e in evs:
         if e.get("ts"):
             e["date"] = day(e["ts"])
-        if e.get("status") == "error" and "error_type" not in e:
+        if e.get("status") == "error":   # классификация по текущим правилам, единая для журнала и истории
             e["error_type"], e["needs_human"] = classify(e.get("error", ""))
 
     # офлайн-качество ранжирования на золотом наборе

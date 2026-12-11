@@ -82,12 +82,12 @@ def success(e):
 
 
 J = E[E["source"] == "журнал"]
-llm = J[J["stage"] == "llm"]
-_msg = J[(J["trace_id"] != "-") & J["trace_id"].isin(J.loc[J["stage"] == "llm", "trace_id"])]   # только ответы на сообщения
+llm = J[(J["stage"] == "llm") & (J["status"] == "ok")]   # упавшие ходы не дают ни задержки ответа, ни стоимости
+_msg = J[(J["trace_id"] != "-") & J["trace_id"].isin(llm["trace_id"])]   # только сообщения, на которые агент ответил
 latency_p95 = (_msg.groupby("trace_id")["duration_ms"].sum().quantile(0.95) / 1000) if len(_msg) else None
 cost = llm["cost_usd"].sum() if len(llm) else None
 likes_in_journal = (R[R["ts"] >= J["ts"].min()]["rating"] == "like").sum() if len(J) else 0
-cost_per_like = cost / likes_in_journal if cost is not None and likes_in_journal else None
+cost_per_like = cost / likes_in_journal if len(llm) and likes_in_journal else None
 
 vals = {
     "like_rate": like_rate(R), "batch_hit_rate": hit_rate(R), "rated_share": rated_share(R, S),
@@ -125,7 +125,7 @@ def card(col, key, title):
     col.metric(f"{status(key, v)} {title}", fmt(key, v) if v is not None and not pd.isna(v) else "—", d,
                delta_color="normal" if t["better"] == "up" else "inverse",
                help=f"Цель: {fmt(key, t['target'])}, тревога: {fmt(key, t['alert'])}")
-    col.caption(f"цель {sign} {fmt(key, t['target'])}" + ("" if v is not None and not pd.isna(v) else " · журнал с 11.12"))
+    col.caption(f"цель {sign} {fmt(key, t['target'])}" + ("" if v is not None and not pd.isna(v) else " · нет успешных ходов LLM"))
 
 
 # ---------- шапка ----------
