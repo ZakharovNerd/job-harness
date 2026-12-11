@@ -109,7 +109,11 @@ def fmt(key, v):
     if v is None or pd.isna(v):
         return "нет данных"
     u = T[key]["unit"]
-    return f"{v:.0%}" if u == "%" else (f"${v:.3f}" if u == "$" else f"{v:.2f} {u}".strip())
+    if u == "%":
+        return f"{v:.0%}"
+    if u == "$":
+        return f"${v:.2f}" if v >= 0.1 else f"${v:.3f}"
+    return f"{v:.1f} {u}".replace(".0 ", " ").strip() if u else f"{v:.2f}"
 
 
 STATUS = {
