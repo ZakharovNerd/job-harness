@@ -1,4 +1,4 @@
-"""Прогон через настоящий MCP-протокол (stdio) в офлайн-режиме. Запуск: python tests/smoke_mcp.py"""
+"""Прогон через настоящий MCP-протокол (stdio) в офлайн-режиме."""
 import asyncio
 import json
 import os
@@ -6,12 +6,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tests"))
-
-from fixtures import write_fixture  # noqa: E402
 from mcp import ClientSession, StdioServerParameters  # noqa: E402
 from mcp.client.stdio import stdio_client  # noqa: E402
+
+from fixtures import write_fixture  # noqa: E402
 
 EXPECTED = {"get_state", "save_profile", "sample_role", "search_jobs", "get_job_details", "rate_job", "show_job", "next_job", "read_url", "export_data", "set_digest"}
 
@@ -23,7 +21,7 @@ def payload(res):
 async def main():
     tmp = Path(tempfile.mkdtemp())
     env = {**os.environ, "HARNESS_EMBEDDER": "hash", "HARNESS_DATA_DIR": str(tmp / "data"), "HARNESS_FIXTURE": str(write_fixture(tmp / "jobs.json"))}
-    params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "server.py")], env=env)
+    params = StdioServerParameters(command=sys.executable, args=["-m", "job_harness.mcp_server"], env=env)
     async with stdio_client(params) as (r, w):
         async with ClientSession(r, w) as s:
             init = await s.initialize()
@@ -77,7 +75,7 @@ async def main():
             md = Path(ex["markdown"]).read_text(encoding="utf-8")
             assert ex["counts"]["ratings"] == 1 and "слишком общий" in md and "Qualtrics" not in md
             assert json.loads(Path(ex["json"]).read_text(encoding="utf-8"))["profile"]["work_from_country"] == "Portugal"
-    print("MCP smoke test: ok (11 инструментов, карточка с кнопками, экспорт, prompt start, инструкции доставлены)")
 
 
-asyncio.run(main())
+def test_mcp_protocol():
+    asyncio.run(main())

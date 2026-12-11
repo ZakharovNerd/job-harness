@@ -1,23 +1,16 @@
-"""Проверки векторного пути (Qdrant в локальном режиме, эмбеддер hash без сети). Запуск: python tests/test_vector.py"""
+"""Векторный путь: Qdrant в локальном режиме, эмбеддер hash без сети."""
 import math
 import os
-import sys
 import tempfile
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
 
 from fixtures import write_fixture  # noqa: E402
 
 _tmp = Path(tempfile.mkdtemp())
 os.environ["HARNESS_FIXTURE"] = str(write_fixture(_tmp / "jobs.json"))
-os.environ["HARNESS_EMBEDDER"] = "hash"
 os.environ["HARNESS_DATA_DIR"] = str(_tmp / "data0")
 
-import core  # noqa: E402
-import vector  # noqa: E402
+from job_harness import core, vector  # noqa: E402
 
 PROFILE = {
     "summary": "Оценка качества LLM, evals, без ответственности за прод.",
@@ -37,7 +30,7 @@ def fresh(profile=PROFILE):
 
 
 def cos(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=False))
 
 
 def test_filters_run_inside_qdrant():
@@ -112,12 +105,16 @@ def test_fallback_note_when_model_missing():
         assert e.name == "hash-384" and "смысловая модель" in vector.embedder_note()
     finally:
         vector._EMB, vector._EMB_NOTE = None, ""
-        os.environ["HARNESS_EMBEDDER"] = "hash"
 
 
-if __name__ == "__main__":
-    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
-    for name, fn in tests:
-        fn()
-        print("ok ", name)
-    print(f"Проверки векторного пути пройдены: {len(tests)}")
+
+def test_locked_index_falls_back_to_rules(monkeypatch):
+    fresh()
+    core._set_index(None)
+
+    def locked(_dir):
+        raise vector.IndexLocked("База занята другим процессом")
+    monkeypatch.setattr(vector, "JobIndex", locked)
+    res = core.search(limit=5)
+    assert res["jobs"], "поиск по правилам должен вернуть вакансии"
+    assert any("занята" in e for e in res["errors"])

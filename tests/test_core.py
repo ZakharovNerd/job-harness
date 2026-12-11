@@ -1,22 +1,16 @@
-"""Офлайн-проверки ядра на фейковых вакансиях. Запуск: python tests/test_core.py"""
+"""Ядро на фейковых вакансиях: поиск, фильтры, профиль, фидбек, изоляция пользователей, чтение страниц."""
 import os
-import time
-import sys
 import tempfile
+import time
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
 
 from fixtures import write_fixture  # noqa: E402
 
 _tmp = Path(tempfile.mkdtemp())
-os.environ["HARNESS_VECTOR"] = "0"  # здесь проверяем путь на правилах без векторной БД
 os.environ["HARNESS_FIXTURE"] = str(write_fixture(_tmp / "jobs.json"))
 os.environ["HARNESS_DATA_DIR"] = str(_tmp / "data0")
 
-import core  # noqa: E402
+from job_harness import core, reader  # noqa: E402
 
 PROFILE = {
     "summary": "Хочет роль в оценке качества LLM, без ответственности за прод.",
@@ -207,19 +201,19 @@ def test_read_url():
     try:
         old = os.environ.pop("HARNESS_ALLOW_PRIVATE", None)
         try:  # по умолчанию локальные адреса закрыты
-            core.read_url(base + "/")
+            reader.read_url(base + "/")
             raise AssertionError("ожидалась HarnessError")
         except core.HarnessError as e:
             assert "закрыт" in str(e)
         os.environ["HARNESS_ALLOW_PRIVATE"] = "1"
-        r = core.read_url(base + "/")
+        r = reader.read_url(base + "/")
         assert r["ok"] and r["title"] == "AI Evals Lead" and "оценку качества LLM" in r["text"]
         assert "меню" not in r["text"] and "var x" not in r["text"]
-        g = core.read_url(base + "/gone")
+        g = reader.read_url(base + "/gone")
         assert g["ok"] is False and "404" in g["reason"]
-        assert core.read_url("https://www.linkedin.com/in/someone")["ok"] is False
+        assert reader.read_url("https://www.linkedin.com/in/someone")["ok"] is False
         try:
-            core.read_url("file:///etc/passwd")
+            reader.read_url("file:///etc/passwd")
             raise AssertionError("ожидалась BadRequest")
         except core.BadRequest:
             pass
@@ -232,9 +226,9 @@ def test_read_url():
 
 def test_read_url_falls_back_to_reader():
     calls = []
-    orig = core._jina_get
+    orig = reader._jina_get
     full = "Title: Agent Architect\nURL Source: x\nMarkdown Content:\n" + "Обязанности и требования. " * 30
-    core._jina_get = lambda url: (calls.append(url) or full)
+    reader._jina_get = lambda url: (calls.append(url) or full)
     os.environ["HARNESS_ALLOW_PRIVATE"] = "1"
     os.environ.pop("HARNESS_READER", None)
     try:
@@ -255,18 +249,18 @@ def test_read_url_falls_back_to_reader():
         srv = HTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{srv.server_port}"
-        r = core.read_url(base + "/spa")
+        r = reader.read_url(base + "/spa")
         assert r["ok"] and r["via"] == "jina-reader" and r["title"] == "Agent Architect" and "Обязанности" in r["text"]
-        assert core.read_url(base + "/closed")["via"] == "jina-reader"
+        assert reader.read_url(base + "/closed")["via"] == "jina-reader"
         n = len(calls)
-        assert core.read_url("https://www.linkedin.com/in/x")["ok"] is False and len(calls) == n   # закрытые сайты не отправляем
+        assert reader.read_url("https://www.linkedin.com/in/x")["ok"] is False and len(calls) == n   # закрытые сайты не отправляем
         os.environ["HARNESS_READER"] = "off"
-        off = core.read_url(base + "/spa")
+        off = reader.read_url(base + "/spa")
         assert len(calls) == n  # /closed и /spa уже посчитаны, при off новых обращений нет
         assert off.get("via") is None and off["ok"] and off.get("note")
         srv.shutdown()
     finally:
-        core._jina_get = orig
+        reader._jina_get = orig
         os.environ.pop("HARNESS_ALLOW_PRIVATE", None)
         os.environ.pop("HARNESS_READER", None)
 
@@ -338,7 +332,7 @@ def test_queries_are_fetched_in_parallel_and_order_is_kept():
 
 
 def test_legacy_data_migration_gives_files_to_the_named_user_only():
-    import migrate_legacy
+    from job_harness import migrate as migrate_legacy
     root = Path(tempfile.mkdtemp())
     for n in ("profile", "feedback", "chat_history"):
         (root / f"{n}.json").write_text('{"x": 1}')
@@ -358,9 +352,17 @@ def test_legacy_data_migration_gives_files_to_the_named_user_only():
         assert "--force" in str(e)
 
 
-if __name__ == "__main__":
-    names = [n for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    for n in names:
-        globals()[n]()
-        print("ok ", n)
-    print(f"\nВсе проверки ядра пройдены: {len(names)}")
+
+def test_curated_queue_is_not_topped_up_by_rules():
+    """Агент отобрал одну вакансию: карточки не должны добираться правилами из того, что он отбросил."""
+    fresh()
+    core.save_profile({"summary": "x", "target_roles": ["AI Solutions Architect"], "queries": ["AI", "solutions"]})
+    jobs = core.search(limit=6)["jobs"]
+    assert len(jobs) >= 3
+    first = core.job_card(jobs[0]["id"], "почему", "риск", queue=[])
+    assert first["id"] == jobs[0]["id"]
+    assert core.next_job() == {"done": True, "queue_left": 0, "curated": True}
+    # без отбора агента (никто не звал job_card) правила по-прежнему подкачивают карточки
+    fresh()
+    core.save_profile({"summary": "x", "target_roles": ["AI Solutions Architect"], "queries": ["AI", "solutions"]})
+    assert core.next_job().get("auto") is True

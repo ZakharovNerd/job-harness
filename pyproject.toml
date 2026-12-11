@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "job-harness"
+version = "0.4.0"
+description = "Агент подбора удалённых вакансий: MCP-сервер для Claude/Codex и Telegram-бот, учится на твоих оценках"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "mcp>=1.12,<2",
+    "httpx>=0.27",
+    "qdrant-client>=1.9",
+    "fastembed>=0.4",
+    "aiogram>=3.13",
+    "anthropic>=0.40",
+    "python-dotenv>=1.0",
+    "pypdf>=4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+job-harness-mcp = "job_harness.mcp_server:main"
+job-harness-bot = "job_harness.telegram.bot:main"
+job-harness-eval = "job_harness.evaluation:main"
+job-harness-migrate = "job_harness.migrate:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+job_harness = ["prompts/*.md", "resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP007", "UP035"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E702"]   # однострочные обработчики фейкового HTTP-сервера

@@ -1,14 +1,13 @@
-"""MCP-адаптер job-harness: тонкая обёртка над core.py. Запускается клиентом (Claude, Codex) по stdio."""
+"""MCP-сервер: тонкая обёртка над core. Клиент (Claude, Codex) запускает его по stdio."""
 import functools
-from typing import Literal
 from pathlib import Path
+from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 
-import core
-import digest
+from . import core, digest, reader
 
-PLAYBOOK = (Path(__file__).parent / "instructions.md").read_text(encoding="utf-8")
+PLAYBOOK = (Path(__file__).parent / "prompts" / "instructions.md").read_text(encoding="utf-8")
 
 mcp = FastMCP("job-harness", instructions=PLAYBOOK)
 
@@ -93,7 +92,7 @@ def set_digest(enabled: bool | None = None, frequency: Literal["daily", "weekly"
 
 
 UI_URI = "ui://job-harness/job-card"
-UI_HTML = (Path(__file__).parent / "ui_card.html").read_text(encoding="utf-8")
+UI_HTML = (Path(__file__).parent / "resources" / "ui_card.html").read_text(encoding="utf-8")
 
 
 @mcp.resource(UI_URI, name="job-card", mime_type="text/html;profile=mcp-app")
@@ -124,7 +123,7 @@ def next_job() -> dict:
 def read_url(url: str) -> dict:
     """Прочитать публичную веб-страницу (например, вакансию-пример) и вернуть её текст. Не читает страницы за
     входом (LinkedIn и т.п.): при ok=false попроси человека вставить текст."""
-    return core.read_url(url)
+    return reader.read_url(url)
 
 
 @mcp.tool()
@@ -141,5 +140,9 @@ def start() -> str:
     return PLAYBOOK + "\n\n---\nНачни сессию: вызови get_state и действуй по правилам выше."
 
 
-if __name__ == "__main__":
+def main() -> None:
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()

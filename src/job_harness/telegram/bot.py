@@ -1,7 +1,7 @@
-"""Telegram-адаптер job-harness: тонкий слой над ядром (core.py) и мозгом (agent.py).
+"""Telegram-адаптер: тонкий слой над ядром (core) и мозгом (agent).
 
-Запуск: ./run_bot.sh (токены в .env). Бот одноместный: первый, кто нажал /start, становится владельцем,
-остальным он отвечает, что приватный.
+Запуск: job-harness-bot (токены в .env). Бот многопользовательский: у каждого человека свои данные,
+круг допустимых id ограничивается HARNESS_ALLOWED_IDS.
 """
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import asyncio
 import contextvars
 import html
 import io
-import json
 import logging
 import os
 from pathlib import Path
@@ -18,10 +17,8 @@ from aiogram import BaseMiddleware, Bot, Dispatcher, F, Router
 from aiogram.filters import Command, CommandObject
 from aiogram.types import BotCommand, CallbackQuery, ForceReply, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-import agent
-import core
-import digest
-import docs
+from .. import core, digest, documents, events
+from . import agent
 
 log = logging.getLogger("job-harness-bot")
 SLOTS = 3  # сколько карточек показываем разом, следующие после оценки всех
@@ -188,7 +185,7 @@ def build_dispatcher(client) -> Dispatcher:
         return len(cards)
 
     async def handle_events(bot: Bot, chat_id: int, events):
-        for name, args, res in events:
+        for name, _args, res in events:
             if name == "show_job" and "title" in res:
                 await send_next_batch(bot, chat_id, first=res)
             elif name == "save_profile" and res.get("feedback_marked_applied") and res.get("changes"):
@@ -230,6 +227,7 @@ def build_dispatcher(client) -> Dispatcher:
                     out = await agent.respond(client, text, on_tool=on_tool)
                 except Exception as e:
                     log.exception("agent failed")
+                    events.log("dialog", "agent", "error", 0, f"{type(e).__name__}: {e}", user_visible=True)
                     out = {"text": friendly_error(e), "events": []}
             finally:
                 typing.cancel()
@@ -283,7 +281,9 @@ def build_dispatcher(client) -> Dispatcher:
                 first = await asyncio.to_thread(digest.pick, digest.load()["count"])
             except core.HarnessError as e:
                 log.warning("digest failed: %s", e)
+                events.log("digest", "digest:pick", "error", 0, str(e))
                 return False
+            events.log("digest", "digest:deliver", "ok", 0, n_results=0 if first.get("done") else first.get("total", 0))
             if first.get("done"):
                 await bot.send_message(chat_id, "📬 Новых подходящих вакансий пока нет. Загляну в следующий раз.")
                 return True
@@ -370,8 +370,8 @@ def build_dispatcher(client) -> Dispatcher:
         buf = io.BytesIO()
         try:
             await bot.download(d, destination=buf)
-            body = docs.extract_text(buf.getvalue(), d.file_name or "")
-        except docs.UnsupportedFile as e:
+            body = documents.extract_text(buf.getvalue(), d.file_name or "")
+        except documents.UnsupportedFile as e:
             await m.answer(f"{e}. Пришли файл в одном из этих форматов или вставь текст сообщением.")
             return
         except Exception:
@@ -452,7 +452,10 @@ async def digest_loop(bot: Bot, tick, every: float = 60.0):
 
 async def amain():
     from dotenv import load_dotenv
-    load_dotenv(Path(__file__).parent / ".env")
+    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+    load_dotenv(Path.cwd() / ".env")
+    if not os.environ.get("HARNESS_DATA_DIR"):   # данные бота отдельно от MCP: локальный Qdrant открывает один процесс
+        core.DATA_DIR = core.DATA_DIR.parent / "data-telegram"
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     if not token:
         raise SystemExit("Нет TELEGRAM_BOT_TOKEN: впиши токен в .env (см. .env.example)")
@@ -477,6 +480,10 @@ async def amain():
         loop_task.cancel()
 
 
-if __name__ == "__main__":
+def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     asyncio.run(amain())
+
+
+if __name__ == "__main__":
+    main()

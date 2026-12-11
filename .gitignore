@@ -1,5 +1,16 @@
+# окружение и секреты
 .venv/
-data/
-__pycache__/
 .env
-data-telegram/
+
+# пользовательские данные
+/data/
+/data-telegram/
+
+# кэши и сборка
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

@@ -4,7 +4,7 @@
 папка data-telegram/users/<id>, а файлы в корне не читаются (чтобы не попасть чужому). Этот скрипт переносит старые
 файлы человеку, которому они принадлежат.
 
-    .venv/bin/python migrate_legacy.py <id пользователя Telegram> [--data data-telegram]
+    job-harness-migrate <id пользователя Telegram> [--data data-telegram]
 
 Бот на это время нужно остановить. Старые файлы переносятся (не копируются); owner.json удаляется.
 """
@@ -15,6 +15,8 @@ import os
 import shutil
 import sys
 from pathlib import Path
+
+from . import core
 
 PERSONAL = ["profile", "feedback", "jobs", "seen", "queue", "digest", "chat_history", "index_meta"]
 FOLDERS = ["qdrant", "exports"]
@@ -45,7 +47,7 @@ def migrate(data_dir: Path, user_id: int, force: bool = False) -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("user_id", type=int, help="id пользователя Telegram, которому принадлежат старые данные")
-    ap.add_argument("--data", default=os.environ.get("HARNESS_DATA_DIR") or str(Path(__file__).parent / "data-telegram"))
+    ap.add_argument("--data", default=os.environ.get("HARNESS_DATA_DIR") or str(core.DATA_DIR.parent / "data-telegram"))
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
     moved = migrate(Path(a.data), a.user_id, a.force)

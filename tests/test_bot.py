@@ -1,30 +1,24 @@
-"""Проверки Telegram-бота без сети: фейковая сессия aiogram и фейковый клиент Anthropic. Запуск: python tests/test_bot.py"""
+"""Telegram-бот без сети: фейковая сессия aiogram и фейковый клиент Anthropic."""
 import asyncio
 import json
 import os
-import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
-
 from fixtures import write_fixture  # noqa: E402
 
 _tmp = Path(tempfile.mkdtemp())
-os.environ.update(HARNESS_FIXTURE=str(write_fixture(_tmp / "jobs.json")), HARNESS_EMBEDDER="hash",
-                  HARNESS_DATA_DIR=str(_tmp / "d0"))
+os.environ.update(HARNESS_FIXTURE=str(write_fixture(_tmp / "jobs.json")), HARNESS_DATA_DIR=str(_tmp / "d0"))
 
 from aiogram import Bot  # noqa: E402
 from aiogram.client.session.base import BaseSession  # noqa: E402
 from aiogram.types import CallbackQuery, Chat, Document, File, Message, Update, User, Voice  # noqa: E402
 
-import agent  # noqa: E402
-import bot as botmod  # noqa: E402
-import core  # noqa: E402
+from job_harness import core  # noqa: E402
+from job_harness.telegram import agent  # noqa: E402
+from job_harness.telegram import bot as botmod  # noqa: E402
 
 OWNER, STRANGER = 111, 222
 
@@ -74,7 +68,9 @@ def text(t):
     return NS(type="text", text=t)
 
 
-def tool(name, args, i=[0]):
+def tool(name, args, i=None):
+    if i is None:
+        i = [0]
     i[0] += 1
     return NS(type="tool_use", id=f"tu{i[0]}", name=name, input=args)
 
@@ -137,7 +133,7 @@ def test_start_works_for_anyone_and_group_chats_are_ignored():
 def test_users_are_isolated_from_each_other():
     """Данные одного человека (профиль, оценки, история, расписание) не видны другому ни при каких условиях."""
     async def go():
-        import digest
+        from job_harness import digest
         bot, sess, claude, dp = setup([])
         core.MULTIUSER = True
         try:
@@ -213,7 +209,7 @@ def test_cards_buttons_and_feedback_flow():
         assert len(ids) >= 3
         claude.turns = [[tool("show_job", {"job_id": ids[0], "why": "evals", "risk": "",
                                            "queue": [{"job_id": i, "why": "w", "risk": ""} for i in ids[1:]]})],
-                        [text("Подборка из %d, оценивай кнопками" % len(ids))]]
+                        [text(f"Подборка из {len(ids)}, оценивай кнопками")]]
         await say(dp, bot, OWNER, "подбери")
         cards = real(sess)
         assert len([c for c in cards if "reply_markup" in c]) == 3          # тройка карточек с кнопками
@@ -367,7 +363,7 @@ def test_docx_and_txt_extract():
     import io
     import zipfile
 
-    import docs
+    from job_harness import documents as docs
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
@@ -392,8 +388,10 @@ def test_history_roundtrip_and_trim():
 
 def test_digest_command_and_scheduled_delivery():
     async def go():
-        import digest
-        from datetime import datetime as dt, timedelta, timezone
+        from datetime import datetime as dt
+        from datetime import timedelta, timezone
+
+        from job_harness import digest
         bot, sess, claude, dp = setup([])
         core.save_profile({"summary": "LLM evals", "queries": ["llm evaluation", "ai"], "seniority": ["Mid-level"]})
         await say(dp, bot, OWNER, "/start")                                  # владелец
@@ -469,8 +467,9 @@ def test_slow_tool_does_not_freeze_the_event_loop_and_errors_are_friendly():
 
 def test_digest_is_configured_by_the_agent_from_plain_words():
     async def go():
-        import digest
         from datetime import timedelta
+
+        from job_harness import digest
         bot, sess, claude, dp = setup([])
         core.save_profile({"summary": "LLM evals", "queries": ["llm evaluation", "ai"], "seniority": ["Mid-level"]})
         # агент знает про вопросы о подборке: они в системном промпте бота, после вопроса про исключения
@@ -493,10 +492,3 @@ def test_digest_is_configured_by_the_agent_from_plain_words():
         assert core.state()["feedback_to_apply"] == [] and len(core._read("queue", [])) == 1   # 3 показаны, 1 ждёт в очереди
     asyncio.run(go())
 
-
-if __name__ == "__main__":
-    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
-    for name, fn in tests:
-        fn()
-        print("ok ", name)
-    print(f"Проверки бота пройдены: {len(tests)}")

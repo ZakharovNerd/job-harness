@@ -19,6 +19,10 @@ DEFAULT_MODEL = os.environ.get("HARNESS_EMBED_MODEL", "sentence-transformers/par
 COLLECTION = "jobs"
 
 
+class IndexLocked(RuntimeError):
+    """Локальную базу Qdrant уже держит другой процесс (второй бот или MCP-сервер на той же папке данных)."""
+
+
 def available() -> bool:
     if os.environ.get("HARNESS_VECTOR", "1") == "0":
         return False
@@ -43,7 +47,7 @@ class HashEmbedder:
         for t in texts:
             v = [0.0] * self.dim
             words = re.findall(r"[a-zа-я0-9+#]+", (t or "").lower())
-            grams = words + [a + "_" + b for a, b in zip(words, words[1:])]
+            grams = words + [a + "_" + b for a, b in zip(words, words[1:], strict=False)]
             for g in grams:
                 h = int(hashlib.md5(g.encode()).hexdigest(), 16)
                 v[h % self.dim] += 1.0 if (h >> 64) & 1 else -1.0
@@ -144,7 +148,12 @@ class JobIndex:
         self.emb = get_embedder()
         url = os.environ.get("HARNESS_QDRANT_URL")
         data_dir.mkdir(parents=True, exist_ok=True)
-        self.client = QdrantClient(url=url) if url else QdrantClient(path=str(data_dir / "qdrant"))
+        try:
+            self.client = QdrantClient(url=url) if url else QdrantClient(path=str(data_dir / "qdrant"))
+        except RuntimeError as e:
+            if "already accessed" in str(e):
+                raise IndexLocked(f"База вакансий {data_dir / 'qdrant'} занята другим запущенным процессом") from None
+            raise
         import atexit
         atexit.register(self.client.close)  # иначе при выходе Qdrant ругается в stderr
         self.meta_path = data_dir / "index_meta.json"
@@ -177,7 +186,7 @@ class JobIndex:
             chunk = payloads[i:i + 64]
             vecs = self.emb.embed([p["embed_text"] for p in chunk])
             self.client.upsert(COLLECTION, points=[
-                m.PointStruct(id=_uid(p["job_id"]), vector=v, payload=p) for p, v in zip(chunk, vecs)])
+                m.PointStruct(id=_uid(p["job_id"]), vector=v, payload=p) for p, v in zip(chunk, vecs, strict=False)])
 
     def upsert(self, jobs: list[dict]):
         self._upsert_payloads([payload(j) for j in jobs])

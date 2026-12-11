@@ -1,18 +1,14 @@
-"""Проверки замера качества (eval.py). Запуск: python tests/test_eval.py"""
+"""Замер качества ранжирования (метрики и золотой набор)."""
 import os
-import sys
 import tempfile
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
 _tmp = Path(tempfile.mkdtemp())
-os.environ.update(HARNESS_EMBEDDER="hash", HARNESS_DATA_DIR=str(_tmp / "d"))
+os.environ.update(HARNESS_DATA_DIR=str(_tmp / "d"))
 
-import core  # noqa: E402
-import eval as ev  # noqa: E402
-import vector  # noqa: E402
+from job_harness import core, vector  # noqa: E402
+from job_harness import evaluation as ev  # noqa: E402
 
 
 def test_metrics_known_values():
@@ -72,10 +68,3 @@ def test_mine_mode_needs_enough_ratings_and_runs():
     assert r["jobs"] == 6 and "full" in r["metrics"]
     assert "Замер" in ev.report(r, "Замер")
 
-
-if __name__ == "__main__":
-    names = [n for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    for n in names:
-        globals()[n]()
-        print("ok ", n)
-    print(f"\nПроверки замера качества пройдены: {len(names)}")

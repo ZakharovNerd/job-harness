@@ -1,17 +1,18 @@
 """Мозг для Telegram-бота: цикл «модель + инструменты» поверх тех же инструментов, что видит MCP-клиент.
 
-Инструменты берутся прямо из server.py (единый источник правды), модель вызывается через Anthropic API.
-Правила поведения те же (instructions.md) плюс короткая приписка про Telegram.
+Инструменты берутся прямо из mcp_server.py (единый источник правды), модель вызывается через Anthropic API.
+Правила поведения те же (prompts/instructions.md) плюс короткая приписка про Telegram.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import os
+import time
 from pathlib import Path
 
-import core
-import server
+from .. import core, mcp_server
+from .. import events as journal
 
 MODEL = os.environ.get("HARNESS_MODEL", "claude-sonnet-5-5")
 MAX_STEPS = 10
@@ -38,7 +39,7 @@ TELEGRAM_NOTE = """
 
 
 def system_prompt() -> str:
-    return server.PLAYBOOK + TELEGRAM_NOTE
+    return mcp_server.PLAYBOOK + TELEGRAM_NOTE
 
 
 def _history_path() -> Path:
@@ -61,7 +62,7 @@ def save_history(h: list[dict]) -> None:
 
 async def tool_defs() -> list[dict]:
     return [{"name": t.name, "description": t.description or "", "input_schema": t.inputSchema}
-            for t in await server.mcp.list_tools() if t.name not in HIDDEN_TOOLS]
+            for t in await mcp_server.mcp.list_tools() if t.name not in HIDDEN_TOOLS]
 
 
 def _blocks(content) -> list[dict]:
@@ -77,7 +78,7 @@ def _blocks(content) -> list[dict]:
 async def run_tool(name: str, args: dict) -> dict:
     try:
         # Инструменты синхронные и ходят в сеть: гоняем их в потоке, чтобы бот не замирал на время поиска
-        res = await asyncio.to_thread(lambda: asyncio.run(server.mcp.call_tool(name, args)))
+        res = await asyncio.to_thread(lambda: asyncio.run(mcp_server.mcp.call_tool(name, args)))
         return json.loads(res[0].text)
     except Exception as e:  # плохие аргументы от модели и т.п.: вернём ей текст ошибки, пусть поправится
         return {"error": f"{type(e).__name__}: {e}"}
@@ -88,12 +89,23 @@ async def respond(client, user_text: str, on_tool=None) -> dict:
     on_tool(name) вызывается перед каждым инструментом: по нему бот обновляет статус «работаю»."""
     history = load_history()
     history.append({"role": "user", "content": user_text})
+    journal.new_trace()
+    task = "rate_feedback" if user_text.startswith("[кнопка]") else "dialog"
     tools = await tool_defs()
     events: list[tuple[str, dict, dict]] = []
     text_parts: list[str] = []
     for _ in range(MAX_STEPS):
-        msg = await client.messages.create(
-            model=MODEL, max_tokens=2000, system=system_prompt(), tools=tools, messages=history)
+        t0 = time.monotonic()
+        try:
+            msg = await client.messages.create(
+                model=MODEL, max_tokens=2000, system=system_prompt(), tools=tools, messages=history)
+        except Exception as e:
+            journal.log(task, "llm", "error", (time.monotonic() - t0) * 1000, f"{type(e).__name__}: {e}")
+            raise
+        usage = getattr(msg, "usage", None)
+        tin, tout = int(getattr(usage, "input_tokens", 0) or 0), int(getattr(usage, "output_tokens", 0) or 0)
+        journal.log(task, "llm", "ok", (time.monotonic() - t0) * 1000, tokens_in=tin, tokens_out=tout,
+                   cost_usd=journal.cost_usd(tin, tout))
         history.append({"role": "assistant", "content": _blocks(msg.content)})
         text_parts += [b.text for b in msg.content if b.type == "text" and b.text.strip()]
         calls = [b for b in msg.content if b.type == "tool_use"]
@@ -106,7 +118,14 @@ async def respond(client, user_text: str, on_tool=None) -> dict:
                     await on_tool(c.name)
                 except Exception:  # статус не должен ломать ход
                     pass
+            t1 = time.monotonic()
             out = await run_tool(c.name, dict(c.input))
+            err = out.get("error", "") if isinstance(out, dict) else ""
+            extra = {"n_results": len(out["jobs"])} if isinstance(out, dict) and isinstance(out.get("jobs"), list) else {}
+            if isinstance(out, dict) and out.get("errors"):
+                extra["warnings"] = "; ".join(map(str, out["errors"]))[:300]
+            journal.log(journal.TASK_BY_TOOL.get(c.name, c.name), f"tool:{c.name}", "error" if err else "ok",
+                       (time.monotonic() - t1) * 1000, err, **extra)
             events.append((c.name, dict(c.input), out))
             results.append({"type": "tool_result", "tool_use_id": c.id,
                             "content": json.dumps(out, ensure_ascii=False)[:20000]})

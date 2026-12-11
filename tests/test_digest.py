@@ -1,16 +1,9 @@
-"""Проверки расписания подборки (digest.py), без Telegram. Запуск: python tests/test_digest.py"""
-import os
-import sys
+"""Расписание подборки (без Telegram)."""
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-os.environ.update(HARNESS_EMBEDDER="hash", HARNESS_VECTOR="0")
-
-import core  # noqa: E402
-import digest  # noqa: E402
+from job_harness import core, digest  # noqa: E402
 
 MON = datetime(2026, 11, 30, 10, 0, tzinfo=timezone.utc)   # понедельник
 
@@ -104,10 +97,3 @@ def test_daily_and_biweekly_schedules():
     assert not digest.due(cfg, MON + timedelta(days=7))                              # через неделю ещё рано
     assert digest.due(cfg, MON + timedelta(days=14))                                 # через две пора
 
-
-if __name__ == "__main__":
-    names = [n for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    for n in names:
-        globals()[n]()
-        print("ok ", n)
-    print(f"\nПроверки расписания пройдены: {len(names)}")

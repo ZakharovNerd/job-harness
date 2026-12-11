@@ -22,7 +22,7 @@ def extract_text(data: bytes, filename: str) -> str:
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 root = ET.fromstring(z.read("word/document.xml"))
         except (zipfile.BadZipFile, KeyError, ET.ParseError):
-            raise UnsupportedFile("Не получилось открыть DOCX")
+            raise UnsupportedFile("Не получилось открыть DOCX") from None
         ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
         paras = ["".join(t.text or "" for t in p.iter(ns + "t")) for p in root.iter(ns + "p")]
         text = "\n".join(paras)

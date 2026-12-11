@@ -11,7 +11,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
-import core
+from . import core
 
 DAYS = {
     "пн": 0, "пон": 0, "понедельник": 0, "mon": 0, "monday": 0,

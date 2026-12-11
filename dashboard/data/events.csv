@@ -1,0 +1,24 @@
+ts,date,user,trace_id,task,stage,status,duration_ms,tokens_in,tokens_out,cost_usd,n_results,error_type,needs_human,error,source
+1797015338.772956,2026-12-11,u1,-,digest_setup,tool:set_digest,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,search,tool:search_jobs,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,show,tool:show_job,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:get_state,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:get_state,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:get_state,ok,,,,,,,,,история диалога
+1797015338.772956,2026-12-11,u1,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,profile,tool:get_state,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,read_url,tool:read_url,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,profile,tool:save_profile,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:search_jobs,error,,,,,,storage_locked,True,"ToolError: Error executing tool search_jobs: Storage folder <путь> is already accessed by another instance of Qdrant client. If you require concurrent access, use Qdrant server instead.",история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:search_jobs,error,,,,,,storage_locked,True,"ToolError: Error executing tool search_jobs: Storage folder <путь> is already accessed by another instance of Qdrant client. If you require concurrent access, use Qdrant server instead.",история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:search_jobs,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:get_job_details,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:get_job_details,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:get_job_details,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,search,tool:get_job_details,ok,,,,,,,,,история диалога
+1796139503.254754,2026-12-01,u2,-,show,tool:show_job,ok,,,,,,,,,история диалога

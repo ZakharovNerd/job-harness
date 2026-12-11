@@ -1,8 +1,8 @@
 """Замер качества ранжирования: насколько порядок выдачи совпадает с разметкой «подходит / не подходит».
 
 Два режима:
-  python eval.py           размеченный набор golden/golden.json (синтетический, живёт в репозитории)
-  python eval.py --mine    твои собственные оценки (👍/👎) из данных бота, с исключением оцениваемой
+  job-harness-eval         размеченный набор resources/golden.json (синтетический, живёт в репозитории)
+  job-harness-eval --mine  твои собственные оценки (👍/👎) из данных бота, с исключением оцениваемой
                            вакансии из обучающей выборки (leave-one-out), чтобы фидбек не «подсматривал»
 
 Сравниваются варианты: случайный порядок, только ключевые слова, только смысл (эмбеддинги), полный
@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import random
@@ -19,10 +20,9 @@ import sys
 import time
 from pathlib import Path
 
-import core
-import vector
+from . import core, vector
 
-GOLDEN = Path(__file__).parent / "golden" / "golden.json"
+GOLDEN = Path(__file__).parent / "resources" / "golden.json"
 VARIANTS = ["random", "keywords", "vector", "full", "full_no_filters"]
 NEG = float("-inf")
 
@@ -59,12 +59,12 @@ def load_mine(min_each: int = 2):
 # ---------- оценки вариантов ----------
 
 def _dot(a, b) -> float:
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=False))
 
 
 def score_variants(profile: dict, feedback: list[dict], jobs: list[dict], now: float, emb, max_age_days: int = 30):
     """Вернуть {вариант: {job_id: score}}. Отфильтрованные вакансии получают -inf (в конец списка)."""
-    vecs = dict(zip([j["id"] for j in jobs], emb.embed([vector.job_text(j) for j in jobs])))
+    vecs = dict(zip([j["id"] for j in jobs], emb.embed([vector.job_text(j) for j in jobs]), strict=False))
     base = emb.embed([core._profile_text(profile)])[0]
     out = {v: {} for v in VARIANTS if v != "random"}
     for j in jobs:
@@ -89,7 +89,8 @@ def ranked_labels(scores: dict[str, float], labels: dict[str, int]) -> list[int]
 
 
 def ndcg_at(rels: list[int], k: int = 10) -> float:
-    gain = lambda r: 2 ** r - 1
+    def gain(r):
+        return 2 ** r - 1
     dcg = sum(gain(r) / math.log2(i + 2) for i, r in enumerate(rels[:k]))
     ideal = sum(gain(r) / math.log2(i + 2) for i, r in enumerate(sorted(rels, reverse=True)[:k]))
     return dcg / ideal if ideal else 0.0
@@ -146,6 +147,14 @@ NAMES = {"random": "случайный порядок", "keywords": "тольк�
          "full": "полный пайплайн (как в боте)", "full_no_filters": "полный без жёстких фильтров"}
 
 
+def run_golden() -> list[dict]:
+    """Замер на золотом наборе строками для дашборда."""
+    emb = vector.get_embedder()
+    r = evaluate(*load_golden(), emb)
+    return [{"variant": NAMES[v], "ndcg10": round(m["ndcg@10"], 3), "p5": round(m["p@5"], 3), "mrr": round(m["mrr"], 3),
+             "auc": round(m["auc"], 3), "embedder": r["embedder"]} for v, m in r["metrics"].items()]
+
+
 def report(r: dict, title: str) -> str:
     lines = [f"## {title}", "",
              f"Вакансий: {r['jobs']}, подходящих: {r['relevant']}. Эмбеддер: `{r['embedder']}`"
@@ -170,7 +179,7 @@ def main(argv=None) -> int:
     if a.user:
         scope = core.user_context(a.user)
     else:
-        scope = __import__("contextlib").nullcontext()
+        scope = contextlib.nullcontext()
     with scope:
         return _run(a, emb)
 

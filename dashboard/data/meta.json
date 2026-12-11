@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-11T19:07+00:00",
+  "users": 2,
+  "ratings": 27,
+  "shown": 115,
+  "events": 23,
+  "skipped": {
+    "bad_journal_lines": 0,
+    "ratings_without_ts": 0,
+    "ratings_not_in_seen": 0
+  },
+  "targets": {
+    "like_rate": {
+      "target": 0.4,
+      "alert": 0.2,
+      "better": "up",
+      "unit": "%"
+    },
+    "batch_hit_rate": {
+      "target": 0.7,
+      "alert": 0.4,
+      "better": "up",
+      "unit": "%"
+    },
+    "rated_share": {
+      "target": 0.5,
+      "alert": 0.2,
+      "better": "up",
+      "unit": "%"
+    },
+    "ndcg10": {
+      "target": 0.75,
+      "alert": 0.6,
+      "better": "up",
+      "unit": ""
+    },
+    "minutes_to_first_like": {
+      "target": 30,
+      "alert": 1440,
+      "better": "down",
+      "unit": "мин"
+    },
+    "latency_p95_s": {
+      "target": 30,
+      "alert": 60,
+      "better": "down",
+      "unit": "с"
+    },
+    "cost_per_like_usd": {
+      "target": 0.1,
+      "alert": 0.3,
+      "better": "down",
+      "unit": "$"
+    },
+    "task_success_rate": {
+      "target": 0.95,
+      "alert": 0.85,
+      "better": "up",
+      "unit": "%"
+    }
+  }
+}

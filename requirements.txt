@@ -1,7 +1,0 @@
-mcp>=1.12,<2
-qdrant-client>=1.9
-fastembed>=0.4
-aiogram>=3.13
-anthropic>=0.40
-python-dotenv>=1.0
-pypdf>=4.0
